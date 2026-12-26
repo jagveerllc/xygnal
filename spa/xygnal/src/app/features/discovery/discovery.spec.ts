@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal, Type } from '@angular/core';
-import { AiModelChoice } from '@jagveer/platform/shell';
-import { provideTestApp } from '@jagveer/platform/testing';
+import { AiModelChoice } from '@jagveerllc/platform/shell';
+import { provideTestApp } from '@jagveerllc/platform/testing';
 import { load } from '@/core/load';
 import { Opportunity, summary } from './discovery';
 import { dollars } from '@/core/ai';

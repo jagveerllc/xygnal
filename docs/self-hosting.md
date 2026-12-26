@@ -18,13 +18,9 @@ both client names.
 
 ## Docker Compose
 
-Until the shared `@jagveer/*` and `Jagveer.Platform.*` packages are published, a build takes them from a private registry.
-The first lines of `cloudbuild/packages.py` list the settings it needs. Its npm login lasts an hour.
-
 ```sh
 cp .env.example .env     # fill in the addresses and the two secrets
-python3 -I cloudbuild/packages.py
-NPMRC="$HOME/.npmrc" docker compose up --build
+docker compose up --build
 ```
 
 Open `http://localhost:8080`. The stack holds PostgreSQL, the backend (API and worker in

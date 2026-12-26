@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 
 /** The `javascript:` address of a bookmark that sends the open page to `/capture`. */
 export const bookmarklet = (origin: string) =>

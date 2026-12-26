@@ -1,6 +1,6 @@
 import { TitleCasePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { formatNumber } from '@jagveer/platform/i18n';
+import { formatNumber } from '@jagveerllc/platform/i18n';
 import { Portfolio } from '@/portfolio';
 
 /** `/w/:slug/settings/plan`: what the workspace's plan includes in Xygnal. */

@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTestApp } from '@jagveer/platform/testing';
+import { provideTestApp } from '@jagveerllc/platform/testing';
 import { Portfolio } from '@/portfolio';
 import { ChannelPage } from './channel.page';
 import { ExportPage } from './export.page';

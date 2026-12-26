@@ -1,6 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ConfirmService, CopyField, LoadErrorComponent, ToastService } from '@jagveer/platform/ui';
+import { ConfirmService, CopyField, LoadErrorComponent, ToastService } from '@jagveerllc/platform/ui';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';
 import { Campaign, CampaignAction } from './types';

@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Portfolio } from '@/portfolio';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { LoadErrorComponent } from '@jagveer/platform/ui';
-import { WorkspaceShell, Workspaces } from '@jagveer/platform/shell';
+import { LoadErrorComponent } from '@jagveerllc/platform/ui';
+import { WorkspaceShell, Workspaces } from '@jagveerllc/platform/shell';
 
 /** Every `/w/:slug` page, with the workspace's products and their filter above it. */
 @Component({

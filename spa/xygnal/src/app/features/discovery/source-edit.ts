@@ -1,7 +1,7 @@
 import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { inlineErrors } from '@jagveer/platform/http';
-import { trackUnsavedChanges } from '@jagveer/platform/ui';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { saveError } from '@/core/save-error';
 import { Portfolio } from '@/portfolio';
 import { PanelFocusDirective } from '@/shared/panel-focus.directive';

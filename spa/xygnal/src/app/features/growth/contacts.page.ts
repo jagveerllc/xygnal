@@ -3,17 +3,17 @@ import { TitleCasePipe } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { inlineErrors, isNotFound } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { LoadMore } from '@jagveer/platform/lists';
-import { PageTitle } from '@jagveer/platform/shell';
+import { inlineErrors, isNotFound } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { LoadMore } from '@jagveerllc/platform/lists';
+import { PageTitle } from '@jagveerllc/platform/shell';
 import {
   ConfirmService,
   initial,
   LoadErrorComponent,
   ToastService,
   trackUnsavedChanges,
-} from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/ui';
 import { load } from '@/core/load';
 import { saveError } from '@/core/save-error';
 import { Portfolio } from '@/portfolio';

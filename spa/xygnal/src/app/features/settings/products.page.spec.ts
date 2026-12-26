@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Workspaces } from '@jagveer/platform/shell';
-import { provideTestApp } from '@jagveer/platform/testing';
+import { Workspaces } from '@jagveerllc/platform/shell';
+import { provideTestApp } from '@jagveerllc/platform/testing';
 import { withAi } from '@/core/testing';
 import { Portfolio, Product } from '@/portfolio';
 import { ProductsPage } from './products.page';

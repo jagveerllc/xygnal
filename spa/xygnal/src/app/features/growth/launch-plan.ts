@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage, inlineErrors, problemCode } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Page } from '@jagveer/platform/lists';
-import { ModelSelect } from '@jagveer/platform/shell';
-import { LoadErrorComponent, ToastService, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { errorMessage, inlineErrors, problemCode } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Page } from '@jagveerllc/platform/lists';
+import { ModelSelect } from '@jagveerllc/platform/shell';
+import { LoadErrorComponent, ToastService, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { Ai } from '@/core/ai';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';

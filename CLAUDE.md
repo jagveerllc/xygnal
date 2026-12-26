@@ -25,7 +25,7 @@ backend/            .NET 10 solution (Xygnal.slnx)
 spa/xygnal/         Angular 22 SPA (standalone components, signals, Tailwind 4); spa/xygnal/README.md
 catalog/            The bundled directory (directory.json) and its upstream notices
 scripts/            compose-smoke.sh
-test/e2e/           Playwright against the Compose stack, with @jagveer/platform's test-accounts in place of Accounts
+test/e2e/           Playwright against the Compose stack, with @jagveerllc/platform's test-accounts in place of Accounts
 docker/             backend and frontend Dockerfiles, nginx templates
 charts/xygnal/      Helm chart (values.schema.json, ci/ values and template-assertions.sh)
 deploy/product.json The features, limits and meters that a plan catalog may use for Xygnal
@@ -51,7 +51,7 @@ charts/xygnal/ci/template-assertions.sh       # after any chart change, with hel
 
 - **Shared code** is in the shared packages' repository: design, Angular and .NET packages, and the originals of the build
   scripts, lint rules and image digests that are copied here. Change it there. Its `CLAUDE.md` and `docs/standards.md` say what
-  belongs there and how to upgrade. `python3 -I cloudbuild/packages.py` gets the packages this checkout locks, for an hour.
+  belongs there and how to upgrade.
 - Commands and queries are `sealed record`s with handler and validator in one file. Access checks are in the
   handler. What a person can cause is a `RuleException` or another shared `ProblemException`; the stable types are
   in `docs/api.md`.

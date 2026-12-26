@@ -11,7 +11,7 @@ services:
       FEATURES: agents,ai
       LIMITS: '{"members": null, "products": null, "sources": null, "contacts": null, "messages": null, "events": null, "source_interval_hours": 3}'
     volumes:
-      - ./spa/xygnal/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+      - ./spa/xygnal/node_modules/@jagveerllc/platform/test-accounts:/accounts:ro
     ports:
       - "127.0.0.1:${ACCOUNTS_PORT:-8081}:8080"
     healthcheck:

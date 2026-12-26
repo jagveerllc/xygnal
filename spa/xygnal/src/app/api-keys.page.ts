@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { ApiKeyPermission, ApiKeysPage } from '@jagveer/platform/accounts';
-import { Workspaces } from '@jagveer/platform/shell';
+import { ApiKeyPermission, ApiKeysPage } from '@jagveerllc/platform/accounts';
+import { Workspaces } from '@jagveerllc/platform/shell';
 
 @Component({
   selector: 'app-xygnal-api-keys-page',

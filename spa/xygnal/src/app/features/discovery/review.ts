@@ -13,17 +13,17 @@ import { RouterLink } from '@angular/router';
 import { Portfolio } from '@/portfolio';
 import { load } from '@/core/load';
 import { saveError } from '@/core/save-error';
-import { inlineErrors } from '@jagveer/platform/http';
-import { formatDate, RegionDatePipe } from '@jagveer/platform/i18n';
-import { Page } from '@jagveer/platform/lists';
-import { PageTitle } from '@jagveer/platform/shell';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { formatDate, RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Page } from '@jagveerllc/platform/lists';
+import { PageTitle } from '@jagveerllc/platform/shell';
 import {
   ConfirmService,
   LoadErrorComponent,
   MenuKeysDirective,
   ToastService,
   trackUnsavedChanges,
-} from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/ui';
 import { WebAddressDirective, WebAddressError } from '@/shared/web-address.directive';
 import { Action, isOpen, labels as workLabels } from '../actions/types';
 import { Results } from '../growth/results';

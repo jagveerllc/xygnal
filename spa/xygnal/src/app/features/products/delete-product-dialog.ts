@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage, inlineErrors } from '@jagveer/platform/http';
-import { Dialog } from '@jagveer/platform/ui';
+import { errorMessage, inlineErrors } from '@jagveerllc/platform/http';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { Portfolio, Product } from '@/portfolio';
 
 /** Deletes a product and everything under it, once its name has been typed. */

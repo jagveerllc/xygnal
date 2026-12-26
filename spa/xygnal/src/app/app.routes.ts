@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '@jagveer/platform/auth';
-import { settingsPages, workspaceSettingsPages } from '@jagveer/platform/settings';
+import { authGuard } from '@jagveerllc/platform/auth';
+import { settingsPages, workspaceSettingsPages } from '@jagveerllc/platform/settings';
 import {
   RoutePolicy,
   WorkspaceHomePage,
@@ -8,8 +8,8 @@ import {
   signInRoutes,
   workspaceGuard,
   workspaceHomeGuard,
-} from '@jagveer/platform/shell';
-import { unsavedChangesGuard } from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/shell';
+import { unsavedChangesGuard } from '@jagveerllc/platform/ui';
 import { captureGuard } from './features/discovery/capture';
 import { MainLayout } from './main-layout';
 

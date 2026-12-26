@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { instanceRoutes } from '@jagveer/platform/shell';
-import { testConfig } from '@jagveer/platform/testing';
+import { instanceRoutes } from '@jagveerllc/platform/shell';
+import { testConfig } from '@jagveerllc/platform/testing';
 import { pages, routes } from './app.routes';
 
 function page(path: string, features: Record<string, boolean>) {

@@ -4,15 +4,15 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Portfolio } from '@/portfolio';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { load } from '@/core/load';
-import { errorMessage, inlineErrors } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { errorMessage, inlineErrors } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import {
   ConfirmService,
   CopyField,
   LoadErrorComponent,
   ToastService,
   trackUnsavedChanges,
-} from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/ui';
 import { Source } from './discovery';
 import { Feed, FindFeed } from './find-feed';
 import { SignalFile } from './signal-file';

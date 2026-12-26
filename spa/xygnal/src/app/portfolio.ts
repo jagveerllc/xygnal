@@ -3,9 +3,9 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { inlineErrors } from '@jagveer/platform/http';
-import { type Page, pagedList } from '@jagveer/platform/lists';
-import { Workspaces } from '@jagveer/platform/shell';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { type Page, pagedList } from '@jagveerllc/platform/lists';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import { Member, Team } from '@/core/team';
 
 export interface Product {

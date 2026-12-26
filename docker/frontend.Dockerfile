@@ -20,10 +20,7 @@ FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d91
 WORKDIR /src
 
 COPY spa/xygnal/package.json spa/xygnal/package-lock.json spa/xygnal/.npmrc ./
-# The npmrc secret is the login for the private registry of the shared packages (cloudbuild/packages.py). No install
-# script may see it.
 RUN --mount=type=cache,target=/root/.npm \
-    --mount=type=secret,id=npmrc,target=/root/.npmrc \
     npm ci --ignore-scripts --no-audit --no-fund
 
 COPY spa/xygnal/ ./

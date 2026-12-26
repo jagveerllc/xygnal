@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Portfolio } from '@/portfolio';
 import { CONFIG } from '@/core/ai';
-import { formatNumber } from '@jagveer/platform/i18n';
+import { formatNumber } from '@jagveerllc/platform/i18n';
 
 /** Says why the AI model doesn't match posts now, for one product or for all of them. */
 @Component({

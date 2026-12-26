@@ -1,8 +1,8 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Workspaces } from '@jagveer/platform/shell';
-import { provideTestApp, testWorkspace } from '@jagveer/platform/testing';
+import { Workspaces } from '@jagveerllc/platform/shell';
+import { provideTestApp, testWorkspace } from '@jagveerllc/platform/testing';
 import { Search } from './core/search';
 import { ProductsShell } from './features/products/products-shell';
 import { MainLayout } from './main-layout';

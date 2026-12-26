@@ -1,8 +1,8 @@
 import { TitleCasePipe } from '@angular/common';
 import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { errorMessage, inlineErrors } from '@jagveer/platform/http';
-import { ToastService, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { errorMessage, inlineErrors } from '@jagveerllc/platform/http';
+import { ToastService, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { Portfolio } from '@/portfolio';
 import { PanelFocusDirective } from '@/shared/panel-focus.directive';
 import { CampaignAction, Outcome, outcomeKinds } from './types';

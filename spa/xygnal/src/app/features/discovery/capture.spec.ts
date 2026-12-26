@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { provideTestApp } from '@jagveer/platform/testing';
-import { Workspaces } from '@jagveer/platform/shell';
+import { provideTestApp } from '@jagveerllc/platform/testing';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import { bookmarklet, captureGuard } from './capture';
 
 describe('saving a page', () => {

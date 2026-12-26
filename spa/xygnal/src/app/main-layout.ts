@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { CommandPalette, PaletteButton } from '@jagveer/platform/palette';
-import { AppShell, NavItem, Workspaces } from '@jagveer/platform/shell';
+import { CommandPalette, PaletteButton } from '@jagveerllc/platform/palette';
+import { AppShell, NavItem, Workspaces } from '@jagveerllc/platform/shell';
 import { Search } from '@/core/search';
 
 /** The frame around every page. The product someone filters by stays when they open another page. */

@@ -3,8 +3,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of } from 'rxjs';
-import { Workspaces } from '@jagveer/platform/shell';
-import { provideTestApp, testWorkspace } from '@jagveer/platform/testing';
+import { Workspaces } from '@jagveerllc/platform/shell';
+import { provideTestApp, testWorkspace } from '@jagveerllc/platform/testing';
 import { Portfolio } from './portfolio';
 
 describe('Portfolio', () => {

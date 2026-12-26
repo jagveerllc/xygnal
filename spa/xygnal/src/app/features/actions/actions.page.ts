@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PageTitle } from '@jagveer/platform/shell';
+import { PageTitle } from '@jagveerllc/platform/shell';
 import { Portfolio } from '@/portfolio';
 import { ActionDetail } from './action-detail';
 import { ActionEditor } from './action-editor';

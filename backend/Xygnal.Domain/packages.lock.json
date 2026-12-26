@@ -4,9 +4,9 @@
     "net10.0": {
       "Jagveer.Platform.Contracts": {
         "type": "Direct",
-        "requested": "[0.1.0-rc.37, 0.1.0-rc.37]",
-        "resolved": "0.1.0-rc.37",
-        "contentHash": "ZKyS4RA3MiZsYGMN3Ix5u7NKlOMnSNfe5kej9pnoluQMGAfIR8od/2fKYGVRQpnNnh8vrvsY0vAqEtL6K6r1Fg=="
+        "requested": "[0.1.0, 0.1.0]",
+        "resolved": "0.1.0",
+        "contentHash": "KIiy5svMcQNU7yG8yklww5P5h/rHeyLbVtmNHjgB3B2GGS53Gwig0FXBBASITr4xmFACsWHDD3p0tKs8g6Tjpw=="
       }
     }
   }

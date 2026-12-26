@@ -10,7 +10,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ToastService, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { ToastService, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 
 /** A file as the API takes it. */
 export interface ImportFile {

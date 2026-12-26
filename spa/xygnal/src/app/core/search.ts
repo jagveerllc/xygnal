@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { inlineErrors } from '@jagveer/platform/http';
-import { PaletteGroup, PaletteItem, PaletteSource, rankBy } from '@jagveer/platform/palette';
-import { Workspaces } from '@jagveer/platform/shell';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { PaletteGroup, PaletteItem, PaletteSource, rankBy } from '@jagveerllc/platform/palette';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import { map, of } from 'rxjs';
 
 interface Match {

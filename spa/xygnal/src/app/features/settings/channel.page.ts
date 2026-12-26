@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { ChannelCard, ChannelEvent } from '@jagveer/platform/channels';
+import { ChannelCard, ChannelEvent } from '@jagveerllc/platform/channels';
 import { Portfolio } from '@/portfolio';
 
 /** `/w/:slug/settings/channel`: where the workspace's news is posted, for its Owners and Admins. */

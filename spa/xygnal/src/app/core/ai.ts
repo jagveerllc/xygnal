@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { platformConfigToken } from '@jagveer/platform/config';
-import { AiModel, AiModelChoice, Workspaces } from '@jagveer/platform/shell';
+import { platformConfigToken } from '@jagveerllc/platform/config';
+import { AiModel, AiModelChoice, Workspaces } from '@jagveerllc/platform/shell';
 
 /** `settings.ai` of the API's configuration. */
 export const CONFIG = platformConfigToken<{

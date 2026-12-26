@@ -1,4 +1,4 @@
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import { Portfolio } from '@/portfolio';
 
 /** For tests: a `Portfolio` of these parts. Its lists are the real ones, read with the `get` among the parts. */

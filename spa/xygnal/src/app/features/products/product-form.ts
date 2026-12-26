@@ -1,8 +1,8 @@
 import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Portfolio, Product } from '@/portfolio';
-import { inlineErrors } from '@jagveer/platform/http';
-import { trackUnsavedChanges } from '@jagveer/platform/ui';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { Ai, CONFIG, dollars } from '@/core/ai';
 import { saveError } from '@/core/save-error';
 import { WebAddressDirective, WebAddressError } from '@/shared/web-address.directive';

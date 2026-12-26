@@ -4,9 +4,9 @@ import { Portfolio } from '@/portfolio';
 import { Welcome } from '../products/welcome';
 import { SignalArt } from '../products/signal-art';
 import { load } from '@/core/load';
-import { RegionDatePipe, RegionNumberPipe } from '@jagveer/platform/i18n';
-import { LoadErrorComponent } from '@jagveer/platform/ui';
-import { Page } from '@jagveer/platform/lists';
+import { RegionDatePipe, RegionNumberPipe } from '@jagveerllc/platform/i18n';
+import { LoadErrorComponent } from '@jagveerllc/platform/ui';
+import { Page } from '@jagveerllc/platform/lists';
 import { labels } from '../actions/types';
 import { Opportunity, Source, summary, Task } from './discovery';
 

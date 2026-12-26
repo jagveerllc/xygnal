@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { Portfolio } from '@/portfolio';
 import { load } from '@/core/load';
 import { Ai } from '@/core/ai';
-import { ModelSelect } from '@jagveer/platform/shell';
-import { LoadErrorComponent } from '@jagveer/platform/ui';
+import { ModelSelect } from '@jagveerllc/platform/shell';
+import { LoadErrorComponent } from '@jagveerllc/platform/ui';
 
 interface Access {
   enabled: boolean;

@@ -1,6 +1,6 @@
 # Xygnal web app
 
-Angular 22, TypeScript and Tailwind, with the shared `@jagveer/design` and `@jagveer/platform` packages. The app loads its sign-in and connector settings from `GET /api/config` before starting. Nothing is configured at build time.
+Angular 22, TypeScript and Tailwind, with the shared `@jagveerllc/design` and `@jagveerllc/platform` packages. The app loads its sign-in and connector settings from `GET /api/config` before starting. Nothing is configured at build time.
 
 ## Local development
 

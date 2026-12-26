@@ -3,7 +3,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Portfolio } from '@/portfolio';
-import { ToastService, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { ToastService, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { bookmarklet } from './capture';
 import { ImportResult } from './discovery';
 import { WebAddressDirective, WebAddressError } from '@/shared/web-address.directive';

@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Portfolio, Product } from '@/portfolio';
-import { ConfirmService, ToastService } from '@jagveer/platform/ui';
+import { ConfirmService, ToastService } from '@jagveerllc/platform/ui';
 import { PanelFocusDirective } from '@/shared/panel-focus.directive';
 import { DeleteProductDialog } from '../products/delete-product-dialog';
 import { MatchingNotice } from '../products/matching-notice';

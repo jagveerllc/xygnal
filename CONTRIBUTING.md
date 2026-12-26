@@ -8,10 +8,6 @@ issue. For a larger change, open an issue before you build it.
 
 You need the .NET 10 SDK, Node.js 22.22.3+ and Docker with Compose v2.
 
-The shared `@jagveer/*` and `Jagveer.Platform.*` packages come from a private registry until they are published. Run
-`python3 -I cloudbuild/packages.py` in a fresh checkout and again when its npm login has expired (an hour). The top of
-the script lists the settings it needs. To build the images with Compose, also set `NPMRC="$HOME/.npmrc"`.
-
 Start PostgreSQL and a stand-in for Accounts, then the API and the web app in two more terminals:
 
 ```bash

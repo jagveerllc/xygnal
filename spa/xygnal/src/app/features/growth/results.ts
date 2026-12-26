@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { ConfirmService, LoadErrorComponent } from '@jagveer/platform/ui';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { ConfirmService, LoadErrorComponent } from '@jagveerllc/platform/ui';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';
 import { OutcomeForm } from './outcome-form';

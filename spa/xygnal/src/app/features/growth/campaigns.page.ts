@@ -2,8 +2,8 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { RegionDatePipe, RegionNumberPipe } from '@jagveer/platform/i18n';
-import { ConfirmService, LoadErrorComponent, ToastService } from '@jagveer/platform/ui';
+import { RegionDatePipe, RegionNumberPipe } from '@jagveerllc/platform/i18n';
+import { ConfirmService, LoadErrorComponent, ToastService } from '@jagveerllc/platform/ui';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';
 import { CampaignForm } from './campaign-form';

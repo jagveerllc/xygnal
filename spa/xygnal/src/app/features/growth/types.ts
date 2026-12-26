@@ -1,4 +1,4 @@
-import { formatNumber } from '@jagveer/platform/i18n';
+import { formatNumber } from '@jagveerllc/platform/i18n';
 
 export interface Campaign {
   id: string;

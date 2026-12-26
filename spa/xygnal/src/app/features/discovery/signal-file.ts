@@ -1,5 +1,5 @@
 import { Component, inject, input, output } from '@angular/core';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { Portfolio } from '@/portfolio';
 import { FileImport, ImportFile } from '@/shared/file-import';
 import { ImportResult } from './discovery';

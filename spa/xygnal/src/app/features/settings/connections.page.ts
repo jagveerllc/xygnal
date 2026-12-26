@@ -1,9 +1,9 @@
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { errorMessage, inlineErrors } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { ConfirmService, LoadErrorComponent, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { errorMessage, inlineErrors } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { ConfirmService, LoadErrorComponent, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';
 import { Connections, dateInput, Grant, names } from '../actions/types';

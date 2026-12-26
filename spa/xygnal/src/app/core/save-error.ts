@@ -1,4 +1,4 @@
-import { errorMessage, problemCode } from '@jagveer/platform/http';
+import { errorMessage, problemCode } from '@jagveerllc/platform/http';
 
 /**
  * What a form says when saving failed. When someone else changed the record since it was opened, `latest` fetches it and

@@ -11,9 +11,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { inlineErrors } from '@jagveer/platform/http';
-import { ModelSelect } from '@jagveer/platform/shell';
-import { LoadErrorComponent, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { ModelSelect } from '@jagveerllc/platform/shell';
+import { LoadErrorComponent, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { Ai } from '@/core/ai';
 import { load } from '@/core/load';
 import { saveError } from '@/core/save-error';

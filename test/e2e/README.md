@@ -1,7 +1,7 @@
 # End-to-end tests
 
 Playwright drives the whole Compose stack (nginx, API, worker and PostgreSQL) in Chromium from 320 to 1440 px, with
-`test-accounts` of `@jagveer/platform` in place of Accounts and its identity provider. CI runs it on every push to `main`.
+`test-accounts` of `@jagveerllc/platform` in place of Accounts and its identity provider. CI runs it on every push to `main`.
 
 From the repository root, with Docker and Node.js 22.22.3+ (22.x) or 24.15+ (24.x):
 

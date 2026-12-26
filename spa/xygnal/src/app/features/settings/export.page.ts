@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { attachmentName, saveBlob } from '@jagveer/platform/ui';
+import { attachmentName, saveBlob } from '@jagveerllc/platform/ui';
 import { Portfolio } from '@/portfolio';
 
 /** `/w/:slug/settings/export`: a copy of the workspace's work to keep, for its Owners and Admins. */

@@ -2,8 +2,8 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { load } from '@/core/load';
 import { Portfolio } from '@/portfolio';
-import { PLATFORM_CONFIG } from '@jagveer/platform/config';
-import { Page } from '@jagveer/platform/lists';
+import { PLATFORM_CONFIG } from '@jagveerllc/platform/config';
+import { Page } from '@jagveerllc/platform/lists';
 import { Evidence, kinds, Source, statuses } from './discovery';
 
 interface Step {
