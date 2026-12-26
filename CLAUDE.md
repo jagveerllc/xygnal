@@ -68,7 +68,8 @@ charts/xygnal/ci/template-assertions.sh       # after any chart change, with hel
   manage credentials.
 - Docs: each page in `docs/` starts with front matter (`title` and a quoted `description`, nothing else) and
   has no `# Title` of its own; links between pages are relative; no raw HTML. Keep hosted names (company,
-  domains, private repositories) out of this repository. Call the control plane "Accounts".
+  domains, private repositories) out of this repository, except in the README's links to the running app,
+  TRADEMARKS.md, NOTICE and `Links:Source`. Call the control plane "Accounts".
 - Releases are tags `vX.Y.Z` on `main`, created through the build project's tag-release trigger; the tag
   needs a `## X.Y.Z` section in CHANGELOG.md and a green CI build of the same commit.
 - Don't commit `.env` or secrets; keep development settings to local defaults.

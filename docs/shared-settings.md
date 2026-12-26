@@ -96,7 +96,8 @@ a folder at the same path.
 
 | Setting | Default | Helm | Meaning |
 | --- | --- | --- | --- |
-| `Links:documentation`, `support`, `terms`, `privacy`, `source`, `about`, `contact`, `home`, `communityGuidelines` | none | `config.links.*` | Links in the footer. An `https` address, a path of the app, or `mailto:` for support. One that isn't set isn't shown |
+| `Links:documentation`, `support`, `terms`, `privacy`, `about`, `contact`, `home`, `communityGuidelines` | none | `config.links.*` | Links in the footer. An `https` address, a path of the app, or `mailto:` for support. One that isn't set isn't shown |
+| `Links:source` | this project's repository, at the running version | `config.links.source` | Where people get the source code of what you run. If you changed the code, set it to where yours is, because the license asks for it. `{ref}` in a link becomes the tag of the running release, such as `v1.2.0`, the commit of a build between releases, or `main` for a build without a version. `none` shows no link |
 | `Navigation:LandingPage` | the app's first page | `config.navigation.landingPage` | The page that opens first |
 | `Navigation:Order`, `Navigation:Hidden` | the app's order, none | `config.navigation.order`, `hidden` | Pages of the menu by the last part of their address, which the app's Configuration page lists. Hiding one doesn't turn it off |
 | `Navigation:CustomLinks` | none | `config.navigation.customLinks` | Up to 32 more footer links, each with `Label` and `Url` |

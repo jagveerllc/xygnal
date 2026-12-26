@@ -3,6 +3,12 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## Unreleased
+
+- **Source code** in the footer leads to the source of exactly the release that runs. If you host Xygnal with changed code, set
+  `Links:source` to yours ([settings](docs/shared-settings.md)).
+- [TRADEMARKS.md](TRADEMARKS.md) says how the names and logos may be used.
+
 ## 0.19.1 (2026-12-26)
 
 - The notice says who the authors are.
