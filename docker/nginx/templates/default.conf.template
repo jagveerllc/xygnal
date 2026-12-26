@@ -5,6 +5,9 @@
 # (see NGINX_ENVSUBST_FILTER in the Dockerfile); every other $name below is an
 # nginx variable.
 
+# What the access log says of a request (requests, in the servers below).
+include /etc/nginx/snippets/request-log.conf;
+
 # API_UPSTREAM reduced to scheme://host[:port]. Any path is dropped, because a
 # proxy_pass URL built from a variable replaces the request URI. Empty means
 # the /api/ proxy is disabled and those paths return 404.
@@ -40,8 +43,7 @@ server {
     index index.html;
 
     server_tokens off;
-    # Capability and attribution URLs must never reach the access log.
-    access_log off;
+    access_log /var/log/nginx/access.log requests;
     absolute_redirect off;
 
     # Access tokens carry the workspaces claim (one product's entitlements for
@@ -78,6 +80,19 @@ server {
         client_max_body_size 12m;
         include /etc/nginx/snippets/api-proxy.conf;
     }
+    # Whoever has one of these addresses needs no account: a calendar, an unsubscribe link, a picture for another service.
+    location ^~ /api/calendar/ {
+        include /etc/nginx/snippets/secret-path.conf;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location ^~ /api/unsubscribe/ {
+        include /etc/nginx/snippets/secret-path.conf;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location ^~ /api/delivery/media/ {
+        include /etc/nginx/snippets/secret-path.conf;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
     # The MCP server and its OAuth protected-resource metadata (RFC 9728), both
     # in the backend (docs/agents.md). Answers pass through unbuffered
     # (api-proxy.conf); match the backend limit before buffering an MCP request.
@@ -88,9 +103,9 @@ server {
     location ^~ /.well-known/oauth-protected-resource {
         include /etc/nginx/snippets/api-proxy.conf;
     }
+    # The API's own checks say which of its parts work: whoever runs the app asks the container or the pod itself.
     location ^~ /health/ {
-        access_log off;
-        include /etc/nginx/snippets/api-proxy.conf;
+        return 404;
     }
 
     include /etc/nginx/snippets/app-files.conf;

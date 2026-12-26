@@ -19,8 +19,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
-      # Published for `dotnet run` during development. Localhost only.
-      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+      # Published for `dotnet run` during development: on this computer only, also when BIND_ADDRESS shares the app.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "xygnal", "-d", "xygnal"]
       interval: 3s
@@ -60,7 +60,7 @@ services:
       ForwardedHeaders__KnownNetworks__1: 192.168.0.0/16
       ForwardedHeaders__KnownNetworks__2: 10.0.0.0/8
 
-  # Web app. Proxies /api/, /mcp and /health/ to the backend.
+  # Web app. Proxies /api/ and /mcp to the backend.
   frontend:
     image: xygnal-frontend:local
     build:
@@ -72,9 +72,10 @@ services:
         condition: service_healthy
     environment:
       API_UPSTREAM: http://backend:8080
-      # What the browser may call besides the app: sign-in and the account center.
       CSP_IMG_SRC: ${CSP_IMG_SRC:-}
-      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:-}/
+      # What the browser may call besides the app: sign-in, which is everything below the issuer's address (also if that
+      # has no slash at its end). Nothing while it isn't set.
+      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:+${ACCOUNTS_ISSUER}/ ${ACCOUNTS_ISSUER}}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
 

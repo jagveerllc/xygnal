@@ -8,9 +8,10 @@
 # reads GET /api/config at startup. Runtime settings (environment variables):
 #
 #   API_UPSTREAM     Backend base URL (scheme://host:port). When set, nginx
-#                    proxies /api/, /mcp, /.well-known/oauth-protected-resource
-#                    and /health/ to it. Leave empty when an Ingress or
-#                    HTTPRoute routes those paths to the backend.
+#                    proxies /api/, /mcp and
+#                    /.well-known/oauth-protected-resource to it. Leave empty
+#                    when an Ingress or HTTPRoute routes those paths to the
+#                    backend.
 #   CSP_CONNECT_SRC  Extra sources for the Content-Security-Policy, separated
 #   CSP_FRAME_SRC    by spaces (for example the OIDC provider's origin in
 #   CSP_SCRIPT_SRC   CSP_CONNECT_SRC).

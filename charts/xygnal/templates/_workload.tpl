@@ -143,7 +143,13 @@ spec:
         {{- end }}
       volumes:
         - name: tmp
+          {{- /* A pod that writes more than that is replaced, and doesn't fill the machine's disk. */}}
+          {{- with $v.tmpSizeLimit }}
+          emptyDir:
+            sizeLimit: {{ . }}
+          {{- else }}
           emptyDir: {}
+          {{- end }}
         {{- if .backend }}
         - name: config
           configMap:

@@ -23,7 +23,7 @@ CB_PYTHON_IMAGE=mirror.gcr.io/library/python:3.13@sha256:c755b9da2bbf247d2ee0b9e
 CB_POSTGRES_IMAGE=mirror.gcr.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 CB_BUILDKIT_IMAGE=mirror.gcr.io/moby/buildkit:buildx-stable-1@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 CB_SBOM_IMAGE=docker.io/docker/buildkit-syft-scanner:stable-1@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430
-CB_DOCKER_IMAGE=gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+CB_DOCKER_IMAGE=gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
 # Only for the steps of a repository's own ci.yaml.
 # shellcheck disable=SC2034
 CB_PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199

@@ -133,6 +133,10 @@ One PostgreSQL database, version 16 or newer, for the API and the worker.
 | `Database:Migrate` | `startup` | `database.migrate` | `startup`: the API updates the database before it answers. `only`: a process updates it and ends. It needs no other settings. `skip`: never |
 | `ConnectionStrings:Database` | none | | A whole Npgsql connection string, in place of the parts |
 
+Without `secrets.existingSecret`, the chart makes up the bundled PostgreSQL's password and any other secret that is only the app's own. It
+reads them back from the cluster at each upgrade. Tools that render a chart without the cluster (Argo CD, `helm template`) can't, so
+there each secret would be new every time: set them, or use `secrets.existingSecret`.
+
 ## AI
 
 For apps that ask an AI model. The Configuration page of an app says what it does with it. Without a provider, all of that is off.

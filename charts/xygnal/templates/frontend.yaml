@@ -9,6 +9,11 @@
   value: {{ $csp.frameSrc | uniq | join " " | quote }}
 - name: CSP_SCRIPT_SRC
   value: {{ $csp.scriptSrc | uniq | join " " | quote }}
+{{- /* Of an app that shows pictures from elsewhere. */}}
+{{- if hasKey $csp "imgSrc" }}
+- name: CSP_IMG_SRC
+  value: {{ $csp.imgSrc | uniq | join " " | quote }}
+{{- end }}
 {{- $c := .Values.config }}
 {{- $page := dict "NAME" $c.instance.name "DESCRIPTION" ($c.instance.description | default $c.branding.tagline) "FAVICON" $c.branding.favicon "SOCIAL_IMAGE" $c.branding.socialImage }}
 {{- if compact (values $page) }}

@@ -35,21 +35,21 @@ timeout: 2400s
 
 steps:
   - id: version
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_release_begin"]
 
   - id: images
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_release_images"]
 
   - id: charts
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_release_charts"]
 
   - id: promote-aliases
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_release_aliases"]

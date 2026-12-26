@@ -121,5 +121,4 @@ was interrupted: check the provider first ([delivery](delivery.md)).
 Images load from the app itself, local data and browser blobs by default. If your identity provider
 serves profile pictures elsewhere, set the frontend environment variable `CSP_IMG_SRC` to the exact
 HTTPS origins you trust, separated by spaces. For example, set it to `https://images.example.org` for
-that host alone. In Helm, set the variable through `frontend.extraEnv`. Leave it empty if you only use
-local images.
+that host alone. In Helm, list them in `frontend.csp.imgSrc`. Leave it empty if you only use local images.

@@ -873,6 +873,10 @@
         "resources": {
           "type": "object"
         },
+        "tmpSizeLimit": {
+          "type": "string",
+          "pattern": "^([1-9][0-9]*(Ki|Mi|Gi|Ti)?)?$"
+        },
         "podAnnotations": {
           "type": "object",
           "additionalProperties": {
@@ -1051,6 +1055,10 @@
         },
         "resources": {
           "type": "object"
+        },
+        "tmpSizeLimit": {
+          "type": "string",
+          "pattern": "^([1-9][0-9]*(Ki|Mi|Gi|Ti)?)?$"
         },
         "podAnnotations": {
           "type": "object",
@@ -1305,6 +1313,12 @@
               }
             },
             "frameSrc": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "imgSrc": {
               "type": "array",
               "items": {
                 "type": "string"

@@ -221,6 +221,8 @@ backend:
       memory: 256Mi
     limits:
       memory: 1Gi
+  # The most /tmp may hold. A pod that writes more is replaced, so that it can't fill its machine's disk.
+  tmpSizeLimit: 1Gi
   podAnnotations: {}
   podLabels: {}
   nodeSelector: {}
@@ -289,6 +291,8 @@ worker:
       memory: 256Mi
     limits:
       memory: 1Gi
+  # The most /tmp may hold (backend.tmpSizeLimit).
+  tmpSizeLimit: 1Gi
   podAnnotations: {}
   podLabels: {}
   nodeSelector: {}
@@ -346,6 +350,8 @@ frontend:
   csp:
     connectSrc: []
     frameSrc: []
+    # Where profile pictures come from, such as https://images.example.org, when it isn't the app itself.
+    imgSrc: []
     scriptSrc: []
   podAnnotations: {}
   podLabels: {}
@@ -415,11 +421,12 @@ httpRoute:
 networkPolicy:
   enabled: false
   # Peers allowed to reach the API and frontend, e.g. the ingress controller
-  # namespace. Empty allows all sources.
+  # namespace. Empty allows all sources, but the API is open to them only if
+  # an Ingress or HTTPRoute is on: otherwise only the frontend asks it.
   ingressFrom: []
   # Let the API and worker reach the internet (AI providers, OIDC discovery,
-  # providers and ingestion sources). 169.254.169.254 (cloud metadata)
-  # is excluded; add it to extraEgress if workload identity needs it.
+  # providers and ingestion sources), but not the cloud's metadata server; add
+  # 169.254.169.254/32 to extraEgress if workload identity needs it.
   allowExternalEgress: true
   # Extra egress rules for the API and worker (e.g. an in-cluster database or
   # identity provider).

@@ -272,17 +272,23 @@ expect_has "without either the web app passes requests on" "$(variable frontend 
 expect_has "...and with one it doesn't" "$(variable frontend API_UPSTREAM -f "$ci/ingress-values.yaml")" 'value: ""'
 expect_has "browsers may reach sign-in" "$(variable frontend CSP_CONNECT_SRC)" '"https://login.example.org'
 expect_has "...and what you add" "$(variable frontend CSP_CONNECT_SRC --set 'frontend.csp.connectSrc={https://a.example.org}')" ' https://a.example.org"'
+if grep -q "^    imgSrc: " "$chart/values.yaml"; then
+  expect_has "...and get pictures from where you say" "$(variable frontend CSP_IMG_SRC --set 'frontend.csp.imgSrc={https://a.example.org}')" '"https://a.example.org"'
+fi
 expect_lacks "the web app knows no secret" "$web" secretKeyRef Accounts__
 
 echo "# Network policies"
 
 expect_has "the server may reach what you add" "$(policy backend-egress -f "$ci/hosted-values.yaml")" "kubernetes.io/metadata.name: accounts"
 expect_has "...and the internet, but never the cloud's credentials" "$(policy backend-egress -f "$ci/hosted-values.yaml")" \
-  "cidr: 0.0.0.0/0" "- 169.254.169.254/32" "- 169.254.169.252/32" "- fd00:ec2::254/128"
+  "cidr: 0.0.0.0/0" "- 169.254.0.0/16" "- 168.63.129.16/32" "- 100.100.100.200/32" "- fe80::/10" "- fd00:ec2::254/128" "- fd20:ce::254/128"
 expect_lacks "...only if you allow it" "$(policy backend-egress --set networkPolicy.allowExternalEgress=false)" ipBlock
 for part in backend-ingress frontend; do
   expect_has "$part is open to the proxies in front" "$(doc NetworkPolicy "t-$app-$part" <<<"$ingress")" "kubernetes.io/metadata.name: ingress-nginx" "port: 8080"
 done
+# Accounts' API is there for the apps, wherever they are.
+[[ $app == accounts ]] || expect_has "...and without one, only the web app and the release itself ask the API" "$(policy backend-ingress)" \
+  "from:" "component: frontend" "component: worker" "component: test"
 expect_lacks "the web app reaches nothing outside" "$(policy frontend)" ipBlock "port: 443" "component: postgresql"
 expect_has "only the server reaches the bundled database" "$(policy postgresql)" "- backend" "- migrate" "port: 5432"
 expect_lacks "...which reaches nothing" "$(policy postgresql)" "egress:" "component: frontend" ipBlock
