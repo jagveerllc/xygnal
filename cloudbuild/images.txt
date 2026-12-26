@@ -1,0 +1,3 @@
+# The images this repository publishes: name, Dockerfile, build context, and the stage if it isn't the last.
+xygnal-backend docker/backend.Dockerfile .
+xygnal-frontend docker/frontend.Dockerfile .

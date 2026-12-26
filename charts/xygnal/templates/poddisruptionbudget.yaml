@@ -1,0 +1,30 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{/* Usage: include "xygnal.podDisruptionBudget" (dict "root" $ "component" "backend") */}}
+{{- define "xygnal.podDisruptionBudget" -}}
+{{- $pdb := .root.Values.podDisruptionBudget -}}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "xygnal.componentName" (list .root .component) }}
+  labels:
+    {{- include "xygnal.componentLabels" . | nindent 4 }}
+spec:
+  {{- if kindIs "invalid" $pdb.minAvailable }}
+  maxUnavailable: {{ $pdb.maxUnavailable }}
+  {{- else }}
+  minAvailable: {{ $pdb.minAvailable }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "xygnal.componentSelectorLabels" . | nindent 6 }}
+{{- end }}
+{{- if .Values.podDisruptionBudget.enabled }}
+{{- $components := list "backend" "frontend" }}
+{{- if dig "enabled" false (.Values.worker | default dict) }}
+{{- $components = append $components "worker" }}
+{{- end }}
+{{- range $component := $components }}
+---
+{{ include "xygnal.podDisruptionBudget" (dict "root" $ "component" $component) }}
+{{- end }}
+{{- end }}

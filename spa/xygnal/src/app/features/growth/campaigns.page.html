@@ -1,0 +1,302 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Campaigns</h1>
+      <p class="page-subtitle">Compare the results of your work across channels.</p>
+    </div>
+    @if (canEdit() && p.products().length && !editing()) {
+      <div class="page-actions">
+        <button type="button" class="btn btn-primary" (click)="editing.set('new')">
+          New campaign
+        </button>
+      </div>
+    }
+  </header>
+  <app-campaign-tabs current="Campaigns" />
+
+  @if (editing() === 'launch' && current(); as campaign) {
+    <app-launch-plan [campaign]="campaign" (closed)="planned()" />
+  } @else if (editing()) {
+    <app-campaign-form
+      [campaign]="editing() === 'campaign' ? current() : undefined"
+      (saved)="saved($event)"
+      (closed)="editing.set(null)"
+    />
+  } @else if (!p.products().length) {
+    <div class="empty-state panel">
+      <h2 class="empty-title">Start with a product</h2>
+      <p class="empty-text">Then group related work into a campaign and track its results.</p>
+      @if (canEdit()) {
+        <a class="btn btn-secondary mt-4" [routerLink]="p.link('settings/products')"
+          >Manage products</a
+        >
+      }
+    </div>
+  } @else if (missing()) {
+    <div class="empty-state panel">
+      <h2 class="empty-title">This campaign isn’t here</h2>
+      <p class="empty-text">It was deleted, or it belongs to another product.</p>
+      <a class="btn btn-secondary mt-4" [routerLink]="p.link('campaigns')">All campaigns</a>
+    </div>
+  } @else {
+    <div class="mb-5 flex flex-wrap justify-between items-center gap-3">
+      <div class="w-full sm:w-96">
+        <select
+          aria-label="Campaign"
+          class="select"
+          [ngModel]="campaignId() ?? ''"
+          (ngModelChange)="go($event)"
+        >
+          <option value="">All campaigns</option>
+          @for (c of campaigns.result(); track c.id) {
+            <option [value]="c.id">{{ p.name(c.productId) }} · {{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="segmented" role="group" aria-label="Reporting period">
+        @for (num of [7, 30, 90]; track num) {
+          <button
+            type="button"
+            class="segment"
+            [class.segment-active]="days() === num"
+            [attr.aria-pressed]="days() === num"
+            (click)="days.set(num)"
+          >
+            {{ num }} days
+          </button>
+        }
+      </div>
+    </div>
+    @if (current(); as c) {
+      <div class="card mb-5 flex flex-wrap justify-between gap-4">
+        <div>
+          <p class="section-kicker">{{ p.name(c.productId) }}</p>
+          <h2 class="subhead">{{ c.name }}</h2>
+          <p class="mt-1 text-fg-2">{{ c.goal }}</p>
+          @if (c.launchOn) {
+            <p class="mt-1">Launch on {{ c.launchOn | regionDate }}</p>
+          }
+        </div>
+        @if (canEdit()) {
+          <div class="page-actions">
+            <button
+              type="button"
+              class="btn btn-danger-subtle btn-sm"
+              [disabled]="busy()"
+              (click)="remove(c)"
+            >
+              Delete
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="editing.set('campaign')">
+              Edit
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="editing.set('launch')">
+              {{ c.launchOn ? 'Change the launch' : 'Plan a launch' }}
+            </button>
+            <a
+              class="btn btn-secondary btn-sm"
+              [routerLink]="p.link('actions')"
+              [queryParams]="{ new: true, productId: c.productId, campaignId: c.id }"
+              >Add action</a
+            >
+          </div>
+        }
+      </div>
+    }
+    @if (plan().length) {
+      <section class="card-flush mb-5" aria-labelledby="campaign-plan">
+        <h2 id="campaign-plan" class="section-title p-5">Plan</h2>
+        @for (a of plan(); track a.id) {
+          <a
+            class="list-row flex-wrap gap-2 hover:bg-surface-2"
+            [routerLink]="p.link('actions')"
+            [queryParams]="{ productId: a.productId, actionId: a.id }"
+          >
+            <span class="block grow min-w-0 max-w-full">
+              <span class="block card-title">{{ a.title }}</span>
+              <span class="block text-note">
+                {{ a.dueAt ? 'Due ' + (a.dueAt | regionDate) : 'No due date' }} ·
+                {{ p.team.owner(a.ownerId) }}
+              </span>
+            </span>
+            <span class="badge" [class.badge-accent]="isOpen(a)">{{ labels[a.status] }}</span>
+          </a>
+        }
+      </section>
+    }
+    @if (failed()) {
+      <app-load-error
+        message="Couldn’t load the report."
+        [busy]="campaigns.busy() || report.busy()"
+        (retry)="retry()"
+      />
+    } @else if (report.result(); as result) {
+      @if (result.sample) {
+        <p class="notice mb-4">Sample activity appears only when you select this product.</p>
+      }
+      @if (result.rows.length) {
+        <div class="grid gap-5 mb-5">
+          @if (verified()) {
+            <section class="card">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="section-title">Verified activity</h2>
+                <span class="text-note"
+                  >{{ result.from | regionDate }} – {{ result.to | regionDate }}</span
+                >
+              </div>
+              <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 mt-4">
+                <div>
+                  <p class="stat-label">Visits</p>
+                  <p class="stat-value">{{ totals().visits | regionNumber }}</p>
+                </div>
+                <div>
+                  <p class="stat-label">Signups</p>
+                  <p class="stat-value">{{ totals().signups | regionNumber }}</p>
+                </div>
+                <div>
+                  <p class="stat-label">Activations</p>
+                  <p class="stat-value text-accent-fg">{{ totals().activated | regionNumber }}</p>
+                </div>
+                <div>
+                  <p class="stat-label">Net sales</p>
+                  <p class="stat-value">{{ totals().revenue / 100 | regionNumber: usd }}</p>
+                </div>
+              </div>
+              <p class="text-note mt-4">
+                Results use the last eligible campaign link within 30 days. First-touch activations
+                are shown separately. A link doesn’t prove the campaign caused a result.
+              </p>
+            </section>
+          }
+          @if (reported().length) {
+            <section class="card">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="section-title">Recorded by hand</h2>
+                <span class="text-note"
+                  >{{ result.from | regionDate }} – {{ result.to | regionDate }}</span
+                >
+              </div>
+              <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 mt-4">
+                @for (total of reported(); track total.kind) {
+                  <div>
+                    <p class="stat-label capitalize">{{ kinds[total.kind][1] }}</p>
+                    <p class="stat-value">{{ total.count | regionNumber }}</p>
+                  </div>
+                }
+              </div>
+              @if (effort(totals().minutes, totals().spend, totals().manualRevenue); as effort) {
+                <p class="text-note mt-4">{{ effort }}</p>
+              }
+            </section>
+          }
+        </div>
+        <section class="card-flush">
+          <h2 class="section-title p-5">Results by action</h2>
+          @for (row of result.rows; track $index) {
+            <div
+              class="border-t border-line grid gap-4 px-5 py-4"
+              [class]="verified() ? 'sm:grid-cols-[1fr_1.1fr_1fr]' : 'sm:grid-cols-2'"
+            >
+              <div>
+                <div class="section-kicker">{{ p.name(row.productId) }} · {{ row.channel }}</div>
+                <h3 class="card-title">
+                  {{
+                    actionName(row.actionId) ||
+                      (row.campaignId ? 'Campaign activity' : 'No campaign')
+                  }}
+                </h3>
+              </div>
+              @if (verified()) {
+                <div>
+                  <p class="text-fg-2">
+                    {{ row.verifiedActivations | regionNumber }} activations ·
+                    {{ row.firstTouchActivations | regionNumber }} first touch
+                  </p>
+                  <div class="my-2 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+                    <div
+                      class="h-full bg-accent rounded-full"
+                      [style.width.%]="(100 * row.verifiedActivations) / maxActivations()"
+                    ></div>
+                  </div>
+                  <p class="text-note">
+                    {{ row.visits | regionNumber }} visits ·
+                    {{ row.verifiedSignups | regionNumber }} signups ·
+                    {{ row.verifiedRevenueCents / 100 | regionNumber: usd }} net
+                  </p>
+                </div>
+              }
+              <div>
+                @if (row.manual.length) {
+                  @for (entry of row.manual; track entry.kind) {
+                    <span class="badge badge-accent mr-1">{{ text(entry) }}</span>
+                  }
+                  <p class="text-note mt-1">{{ effort(row.minutes, row.spendCents, 0) }}</p>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      } @else {
+        <div class="empty-state panel">
+          <svg
+            class="mb-4 h-14 w-24 text-accent-fg"
+            viewBox="0 0 96 56"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+          >
+            <path d="M3 51H93M3 9H93M3 30H93" stroke-opacity=".18" />
+            <path
+              d="M10 51V35H23V51M38 51V23H51V51M66 51V10H79V51"
+              stroke-width="2"
+              fill="currentColor"
+              fill-opacity=".12"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h2 class="empty-title">No results in this period</h2>
+          <p class="empty-text">
+            {{
+              campaignActions().length
+                ? 'Record what came of an action below, such as a reply or a signup.'
+                : 'Start with an action. What came of it can be recorded here.'
+            }}
+          </p>
+          <a
+            [routerLink]="p.link('actions')"
+            [queryParams]="{ productId: product()?.id, campaignId: campaignId() }"
+            class="btn btn-secondary mt-4"
+            >View actions</a
+          >
+        </div>
+      }
+    } @else {
+      <p role="status">Loading results…</p>
+    }
+    @if (campaignActions().length) {
+      <app-results
+        class="card block mt-5"
+        [of]="period()"
+        [actions]="campaignActions()"
+        empty="None in this period."
+        (changed)="report.refresh()"
+      />
+    }
+    @if (current(); as campaign) {
+      @if (canEdit() && !product()?.isSample) {
+        <app-campaign-links [campaign]="campaign" [actions]="campaignActions()" />
+      }
+    }
+    @if (product(); as product) {
+      @if (admin() && !product.isSample) {
+        @if (report.result() && !verified()) {
+          <p class="text-note mt-5">
+            Next step: let {{ product.name }} report visits, signups and sales itself, so that
+            nobody has to count them.
+          </p>
+        }
+        <app-event-key [product]="product" />
+      }
+    }
+  }
+</div>

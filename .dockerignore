@@ -1,0 +1,26 @@
+# Build context for docker/backend.Dockerfile and docker/frontend.Dockerfile.
+# Everything is excluded except the sources the images need.
+*
+!backend/
+!catalog/
+!spa/xygnal/
+!docker/nginx/
+
+# Build output, dependencies and local state inside the included folders.
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.swp
+**/.DS_Store
+**/.env
+**/.env.*
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/config/appsettings.extra.json

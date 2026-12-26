@@ -1,0 +1,444 @@
+# Default values for the Xygnal chart.
+#
+global:
+  # Required: the registry host that holds the Xygnal images, e.g.
+  # registry.example.com (there are no public images yet). Set
+  # image.repositoryPrefix to the path there, e.g. team/images.
+  imageRegistry: ""
+  # For private images, grant the cluster access or use e.g. [{name: registry-pull}].
+  imagePullSecrets: []
+
+image:
+  # Images are {global.imageRegistry}/{repositoryPrefix}/xygnal-backend and
+  # .../xygnal-frontend.
+  repositoryPrefix: ""
+  # Image tag for both images. Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+# Used for the fully qualified backend address when the frontend proxies /api.
+clusterDomain: cluster.local
+# Labels added to every resource.
+commonLabels: {}
+
+serviceAccount:
+  # Create a ServiceAccount for the API, worker and migration Job.
+  create: true
+  # Name to use. Defaults to the release's full name when create is true.
+  name: ""
+  # Annotations, e.g. for cloud workload identity.
+  annotations: {}
+
+# Pod and container security contexts for the API, worker, frontend,
+# migration Job and test pod (restricted Pod Security Standard).
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+# -----------------------------------------------------------------------------
+# Application configuration
+# -----------------------------------------------------------------------------
+
+config:
+  # --- What every app has (docs/shared-settings.md) ---
+
+  # Where people open the app: https://xygnal.example.com. Defaults to the first ingress host or HTTPRoute
+  # hostname, then http://localhost:8080 for port-forwarding.
+  publicUrl: ""
+  # Accounts signs people in and has their workspaces, plans and usage. All but metadataAddress are required.
+  accounts:
+    url: "" # the account center, as people open it: https://account.example.com
+    apiUrl: "" # its service API inside the cluster: http://accounts-api.accounts.svc.cluster.local:8080
+    issuer: "" # who signs people in: https://login.example.com/realms/example
+    metadataAddress: "" # only when pods can't read the issuer's own address
+  # id (a second deployment's name in Accounts), name, description, defaultLocale, supportedLocales, timeZone.
+  instance: {}
+  # logo, favicon, socialImage, accentColor, theme, allowUserTheme, fontFamily, tagline
+  branding: {}
+  # documentation, support, terms, privacy, source, about, contact, home, communityGuidelines
+  links: {}
+  # landingPage, order, hidden, customLinks, showWorkspaceSwitcher, showPoweredBy
+  navigation: {}
+  # Parts of the app to turn off: apiKeys, mcp, connectors, research.
+  features: {}
+  forwardedHeaders:
+    # Addresses or ranges of the ingress controller or load balancer, e.g. [10.0.0.0/8]. Empty trusts the pod only.
+    # Google Cloud's external Application Load Balancer needs 35.191.0.0/16, 130.211.0.0/22 and its forwarding
+    # rule's address as a /32, with forwardLimit 2.
+    knownNetworks: []
+    forwardLimit: 1
+  outbound:
+    # Hosts in your own network that people may use as a source.
+    allowedHosts: []
+  # Requests a minute: address, agent, sensitive.
+  rateLimits: {}
+  commerce:
+    # Sells a part of the app on its own: the name of the resource in Accounts' marketplace.
+    resources:
+      research: ""
+
+  # --- Xygnal's own (docs/configuration.md) ---
+
+  # ASPNETCORE_ENVIRONMENT.
+  environment: Production
+
+  # Web research and drafts ask an AI model, with gemini or vertex (docs/research.md).
+  ai:
+    # none (all of that is off) | gemini | vertex (as the pods' own Google identity) | openai (or any server that speaks its
+    # Chat Completions) | anthropic
+    provider: none
+    # model, thinkingLevel, baseUrl, projectId, location and models, the ones people may choose besides: docs/shared-settings.md
+    # Limits and prices of your own, required with a provider: dailyRequests, maxTokens, queriesPerRequest,
+    # tokenPricePerMillionUsd, queryPriceUsd and providerLimitsVerified, once the project has a quota.
+    # The default model also picks the posts that fit each product, charged to the workspace. It sends the product's
+    # name, audience and problem, and posts from feeds, pages and the directory, to the provider.
+    matchPosts: false
+
+  # Other settings of docs/configuration.md, as JSON in /app/config/appsettings.extra.json. No secrets.
+  extraAppSettings: {}
+
+# Prefer existingSecret in production. Its keys: accounts-client-secret, signing-secret and database-password.
+secrets:
+  # Use an existing Secret with the keys above. When empty, the chart creates
+  # a Secret from the values below.
+  existingSecret: ""
+  # Bundled PostgreSQL: generated on first install and kept on upgrades when
+  # empty. External database: required unless set another way.
+  databasePassword: ""
+  # The secret of the client <instance>-service in Accounts.
+  accountsClientSecret: ""
+  # App:SigningSecret: signs links and encrypts connected accounts. 32 characters or more: openssl rand -hex 32
+  signingSecret: ""
+  # To replace it, move the value from before here and keep it for as long as anything made with it is in
+  # use. With existingSecret, that Secret has them as previous-signing-secret-0 to -2.
+  previousSigningSecrets: []
+  # For config.ai.provider gemini, anthropic and, if your server wants one, openai.
+  aiApiKey: ""
+
+# -----------------------------------------------------------------------------
+# Database
+# -----------------------------------------------------------------------------
+
+database:
+  # How schema migrations run:
+  #   auto     startup with the bundled PostgreSQL, job otherwise
+  #   job      a pre-install/pre-upgrade hook Job (external database only)
+  #   startup  API pods migrate when they start
+  #   skip     you run migrations yourself
+  migrate: auto
+  migrationJob:
+    # The Job's ServiceAccount, which has none of serviceAccount.annotations: the Job needs the database alone.
+    serviceAccount:
+      # Defaults to <fullname>-migrate, which the chart creates, or to serviceAccount.name with serviceAccount.create=false.
+      name: ""
+    backoffLimit: 2
+    activeDeadlineSeconds: 900
+    annotations: {}
+    podAnnotations: {}
+    resources: {}
+    # e.g. a database proxy as a native sidecar (restartPolicy: Always).
+    initContainers: []
+    extraVolumes: []
+    extraVolumeMounts: []
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+
+# Bundled single-instance PostgreSQL, for evaluation and small installs. Use
+# an external, backed-up database for production (externalDatabase).
+postgresql:
+  enabled: true
+  image: docker.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+  imagePullPolicy: IfNotPresent
+  database: xygnal
+  username: xygnal
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  persistence:
+    # Without persistence the data lives in an emptyDir and is lost when the
+    # pod is rescheduled.
+    enabled: true
+    size: 8Gi
+    # Empty uses the cluster's default StorageClass.
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    # Use an existing PersistentVolumeClaim instead of creating one.
+    existingClaim: ""
+    annotations: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Used when postgresql.enabled is false.
+externalDatabase:
+  host: ""
+  port: 5432
+  name: xygnal
+  username: xygnal
+  # Npgsql SSL mode: Disable | Allow | Prefer | Require | VerifyCA | VerifyFull
+  sslMode: Require
+  # Read the password from this Secret instead of `secrets`.
+  existingSecret: ""
+  passwordKey: database-password
+  # Most connections each backend pod opens per database (Database:MaxPoolSize).
+  # Empty uses the application default of 100. Set it low for a small managed
+  # database: every API and worker replica has its own pool.
+  maxPoolSize: null
+
+# -----------------------------------------------------------------------------
+# Workloads
+# -----------------------------------------------------------------------------
+
+# HTTP API.
+backend:
+  image:
+    # Full repository override, e.g. registry.example.com/xygnal-backend.
+    repository: ""
+    # Overrides image.tag for this component.
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it. terminationGracePeriodSeconds
+  # covers the wait and the shutdown after it (in-flight requests finish within 30 s). 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  terminationGracePeriodSeconds: 90
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  # Extra environment variables, e.g. Logging__LogLevel__Default.
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # Sidecars, e.g. a database proxy.
+  extraContainers: []
+  initContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    # Allows up to 5 minutes for startup, including migrations.
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# The worker runs scheduled imports and processes approved actions.
+# When the API migrates on startup, the worker waits for it to be ready first.
+worker:
+  enabled: true
+  replicaCount: 1
+  # Let a research request finish before the worker is replaced.
+  terminationGracePeriodSeconds: 200
+  # Recreate stops the old worker before the new one starts, so a rollout never runs two at once.
+  # Set to null for the Kubernetes default (RollingUpdate).
+  strategy:
+    type: Recreate
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  extraContainers: []
+  initContainers: []
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Web app (nginx serving the SPA).
+frontend:
+  image:
+    repository: ""
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  # Backend URL nginx proxies /api/ to. When empty, the chart
+  # points it at the backend Service if neither ingress nor httpRoute is
+  # enabled (so `kubectl port-forward` to the frontend works), and disables
+  # the proxy otherwise, because the Ingress/HTTPRoute routes those paths.
+  apiUpstream: ""
+  # Extra Content-Security-Policy sources, added to that of config.accounts.issuer.
+  csp:
+    connectSrc: []
+    frameSrc: []
+    scriptSrc: []
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it. terminationGracePeriodSeconds
+  # covers the wait and nginx finishing its requests. 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  terminationGracePeriodSeconds: 70
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  extraEnv: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  extraContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# Traffic
+# -----------------------------------------------------------------------------
+
+# Routes /api and /openapi/v1.json to the backend and everything else to the frontend. /health
+# stays internal (probes reach the pods directly).
+ingress:
+  enabled: false
+  className: ""
+  # e.g. cert-manager.io/cluster-issuer. Imports and images need a body size of
+  # 12 MB: ingress-nginx allows 1 MB unless you set
+  # nginx.ingress.kubernetes.io/proxy-body-size: 12m.
+  annotations: {}
+  # Host names, e.g. [xygnal.example.com]. Empty matches any host.
+  hosts: []
+  # e.g. [{secretName: xygnal-tls, hosts: [xygnal.example.com]}]
+  tls: []
+
+# Gateway API HTTPRoute with the same routing as the Ingress.
+httpRoute:
+  enabled: false
+  annotations: {}
+  # e.g. [{name: my-gateway, namespace: gateway-system}]
+  parentRefs: []
+  hostnames: []
+
+networkPolicy:
+  enabled: false
+  # Peers allowed to reach the API and frontend, e.g. the ingress controller
+  # namespace. Empty allows all sources.
+  ingressFrom: []
+  # Let the API and worker reach the internet (AI providers, OIDC discovery,
+  # providers and ingestion sources). 169.254.169.254 (cloud metadata)
+  # is excluded; add it to extraEgress if workload identity needs it.
+  allowExternalEgress: true
+  # Extra egress rules for the API and worker (e.g. an in-cluster database or
+  # identity provider).
+  extraEgress: []
+
+podDisruptionBudget:
+  enabled: false
+  # Set one of maxUnavailable or minAvailable.
+  maxUnavailable: 1
+  minAvailable: null
+
+# -----------------------------------------------------------------------------
+# Misc
+# -----------------------------------------------------------------------------
+
+tests:
+  # Image for `helm test`.
+  image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+# Extra manifests rendered with the release (templated with tpl), e.g. an
+# ExternalSecret or a cloud-specific backend policy.
+extraObjects: []

@@ -1,0 +1,8 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- include "xygnal.backend" (dict "root" . "component" "backend" "role" "api" "values" .Values.backend) }}
+---
+{{ include "xygnal.service" (dict "root" . "component" "backend" "values" .Values.backend.service) }}
+{{- if dig "enabled" false (.Values.worker | default dict) }}
+---
+{{ include "xygnal.backend" (dict "root" . "component" "worker" "role" "worker" "values" .Values.worker) }}
+{{- end }}

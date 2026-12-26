@@ -1,0 +1,244 @@
+<div class="page">
+  <div [class.max-lg:hidden]="!!id() && tab() !== 'web'">
+    <div class="page-header !mb-5">
+      <div>
+        <h1 class="page-title">Explore</h1>
+        <p class="page-subtitle">
+          {{
+            tab() === 'web'
+              ? 'Private research with Google Search.'
+              : tab() === 'signals'
+                ? 'The latest observations from your sources.'
+                : 'Review matches and decide which ones deserve your time.'
+          }}
+        </p>
+      </div>
+      @if (p.products().length && p.workspace.canEdit() && tab() !== 'web') {
+        <a
+          class="btn btn-secondary"
+          [routerLink]="p.link('sources')"
+          [queryParams]="{ productId: p.productId(), import: 'manual' }"
+          >Add a signal</a
+        >
+      }
+    </div>
+    <nav class="flex flex-wrap gap-x-5 gap-y-2 mb-6 border-b border-line" aria-label="Discovery">
+      @for (t of tabs; track t.id) {
+        <a
+          class="pb-2 border-b-2 text-[13px] sm:text-sm"
+          [class]="
+            tab() === t.id
+              ? 'border-accent text-accent-fg'
+              : 'border-transparent text-fg-2 hover:text-fg'
+          "
+          [attr.aria-current]="tab() === t.id ? 'page' : null"
+          [routerLink]="p.link('explore')"
+          [queryParams]="{ productId: p.productId(), tab: t.id }"
+          >{{ t.label }}</a
+        >
+      }
+    </nav>
+  </div>
+  @if (!p.products().length) {
+    @if (p.workspace.canEdit()) {
+      <a class="link" [routerLink]="p.link('today')">Add a product to start exploring →</a>
+    } @else {
+      <p class="notice notice-info">Ask a workspace member to add a product.</p>
+    }
+  } @else if (tab() === 'web') {
+    <app-research />
+  } @else {
+    <div [class.max-lg:hidden]="!!id()">
+      <app-matching-notice class="mb-4 block empty:hidden" [productId]="p.productId()" />
+      <form (ngSubmit)="filter()" class="flex flex-wrap items-center gap-2 mb-4">
+        <div class="flex flex-1 gap-2 min-w-48 max-sm:basis-full">
+          <input
+            class="input"
+            type="search"
+            id="explore-search"
+            name="search"
+            aria-label="Search results"
+            [(ngModel)]="search"
+            maxlength="150"
+            placeholder="Search your sources"
+          />
+          <button type="submit" class="btn btn-secondary">Search</button>
+        </div>
+        <select
+          class="select !w-auto"
+          name="status"
+          aria-label="Decision"
+          [ngModel]="status()"
+          (ngModelChange)="filter($event)"
+        >
+          @for (s of statuses; track s.id) {
+            <option [value]="s.id">{{ s.label }}</option>
+          }
+        </select>
+        <select
+          class="select !w-auto"
+          name="kind"
+          aria-label="Kind"
+          [ngModel]="kind()"
+          (ngModelChange)="filter(status(), $event)"
+        >
+          @for (k of kinds; track k.id) {
+            <option [value]="k.id">{{ k.label }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [attr.aria-expanded]="naming()"
+          (click)="naming.set(!naming())"
+        >
+          Save view
+        </button>
+      </form>
+      @if (naming()) {
+        <form class="card flex flex-wrap items-center gap-3 mb-4" (ngSubmit)="save()">
+          <input
+            class="input !max-w-64"
+            name="name"
+            aria-label="View name"
+            required
+            placeholder="Name these filters"
+            maxlength="100"
+            [(ngModel)]="name"
+          />
+          @if (p.workspace.canEdit() && p.workspace.current()?.kind === 'Team') {
+            <label class="inline-flex items-center gap-2"
+              ><input type="checkbox" class="checkbox" name="shared" [(ngModel)]="shared" />Share
+              with Team</label
+            >
+          }
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !name().trim()">
+            Save {{ shared ? 'shared' : 'personal' }} view
+          </button>
+        </form>
+      }
+      @if (views.result()?.length) {
+        <details class="mb-4">
+          <summary class="text-sm text-fg-2 cursor-pointer">
+            Saved views ({{ views.result()?.length }})
+          </summary>
+          @for (v of views.result(); track v.id) {
+            <div class="flex justify-between items-center py-1">
+              <button class="link text-left" type="button" (click)="apply(v)">
+                {{ v.name }} · {{ v.tab === 'signals' ? 'Signals' : 'Opportunities' }} ·
+                {{ v.shared ? 'Team' : 'Personal' }}
+              </button>
+              @if (v.canDelete) {
+                <button class="btn btn-sm btn-ghost" type="button" (click)="remove(v)">
+                  Delete <span class="sr-only">{{ v.name }}</span>
+                </button>
+              }
+            </div>
+          }
+        </details>
+      }
+    </div>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,.94fr)_minmax(0,1.06fr)]">
+      <div class="min-w-0" [class.max-lg:hidden]="!!id()">
+        <div class="panel">
+          @if (results.error()) {
+            <app-load-error
+              class="block p-4"
+              compact
+              message="Couldn’t load results."
+              [busy]="results.loading()"
+              (retry)="results.refresh()"
+            />
+          } @else if (results.loading() && !results.items().length) {
+            <p class="p-5" role="status">Searching…</p>
+          } @else {
+            @let more = !!results.cursor();
+            @let count = results.items().length;
+            <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
+              <span class="text-note" role="status"
+                >{{ count }}{{ more ? '+' : '' }}
+                {{ count === 1 && !more ? 'result' : 'results' }}</span
+              >
+              <span class="text-note">{{
+                tab() === 'signals'
+                  ? 'Most recent first'
+                  : status() === 'due'
+                    ? 'Soonest first'
+                    : 'Best match first'
+              }}</span>
+            </div>
+            <div class="results">
+              @if (count) {
+                <ul #rows>
+                  @for (item of results.items(); track item.id) {
+                    <li>
+                      <button
+                        class="result"
+                        type="button"
+                        #button
+                        [attr.aria-current]="id() === opportunityId(item)"
+                        (click)="select(opportunityId(item), button)"
+                      >
+                        <span class="flex flex-wrap gap-2 items-center">
+                          <span class="text-note">{{ p.name(item.productId) }}</span>
+                          @if ('recommendation' in item) {
+                            @if (kindOf(item); as kind) {
+                              <span class="text-note">· {{ kind }}</span>
+                            }
+                            <span
+                              class="badge capitalize"
+                              [class.badge-accent]="item.status === 'new'"
+                              [class.badge-success]="item.status === 'qualified'"
+                              [class.badge-warning]="item.progress === 'missed'"
+                              >{{ stage(item) }}</span
+                            >
+                            @if (item.conflict) {
+                              <span class="badge badge-warning">Check dates</span>
+                            }
+                          } @else {
+                            <span class="text-note">· {{ item.sourceName }}</span>
+                          }
+                        </span>
+                        <span class="block text-base font-medium my-1.5">{{ item.title }}</span>
+                        <span class="line-clamp-2 text-fg-2">{{
+                          'reason' in item ? summary(item) : item.text
+                        }}</span>
+                        <span class="block text-note mt-3">
+                          @if ('signalCount' in item) {
+                            {{ item.signalCount }}
+                            {{ item.signalCount === 1 ? 'signal' : 'signals' }}
+                          } @else {
+                            Seen {{ item.observedAt | regionDate: 'dateTime' }}
+                          }
+                          @if (item.deadline) {
+                            · Due {{ item.deadline | regionDate }}
+                          }
+                        </span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+                <app-load-more class="mb-4" [list]="results" [within]="rows" />
+              } @else {
+                <app-no-matches [tab]="tab()" [q]="q()" [status]="status()" [kind]="kind()" />
+              }
+            </div>
+          }
+        </div>
+      </div>
+      @if (id()) {
+        <section tabindex="-1" class="detail card min-w-0 self-start" #panel>
+          @for (selected of [id()]; track selected) {
+            <app-review [id]="selected" (closed)="close()" (reviewed)="reviewed($event)" />
+          }
+        </section>
+      } @else if (results.items().length) {
+        <section class="hidden lg:block text-center self-start pt-10">
+          <app-signal-art class="max-w-xs mx-auto" />
+          <h2 class="section-title">Select a result</h2>
+          <p class="text-fg-2 mt-2">Check the evidence, then decide how to respond.</p>
+        </section>
+      }
+    </div>
+  }
+</div>

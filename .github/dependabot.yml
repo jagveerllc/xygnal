@@ -1,0 +1,17 @@
+# The npm libraries. Images, NuGet libraries and the shared packages come with the shared packages' releases (CONTRIBUTING.md).
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories: [/spa/xygnal]
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "angular-eslint"]
+      npm-minor:
+        update-types: [minor, patch]

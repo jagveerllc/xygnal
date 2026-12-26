@@ -1,0 +1,141 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- /*
+Network policies add up: a component of the app's own has its policies in its own file, with what it opens for the ones here.
+*/}}
+{{/* Pods of this release. Usage: include "xygnal.networkPolicy.peer" (list $ "backend") */}}
+{{- define "xygnal.networkPolicy.peer" -}}
+- podSelector:
+    matchLabels:
+      {{- include "xygnal.componentSelectorLabels" (dict "root" (index . 0) "component" (index . 1)) | nindent 6 }}
+{{- end }}
+
+{{/* DNS, wherever the cluster's resolver runs. */}}
+{{- define "xygnal.networkPolicy.dns" -}}
+- ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+{{- end }}
+
+{{/* Every address but the cloud's metadata server, which hands out the machine's credentials. */}}
+{{- define "xygnal.networkPolicy.anywhere" -}}
+- ipBlock:
+    cidr: 0.0.0.0/0
+    except:
+      - 169.254.169.254/32
+      - 169.254.169.252/32
+- ipBlock:
+    cidr: ::/0
+    except:
+      - fd00:ec2::254/128
+{{- end }}
+
+{{/* Usage: include "xygnal.networkPolicy.head" (list $ "backend-egress") */}}
+{{- define "xygnal.networkPolicy.head" -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "xygnal.componentName" . }}
+  labels:
+    {{- include "xygnal.labels" (index . 0) | nindent 4 }}
+{{- end }}
+{{- $np := .Values.networkPolicy }}
+{{- if $np.enabled }}
+{{- $server := dict "matchLabels" (include "xygnal.selectorLabels" . | fromYaml) "matchExpressions" (list (dict
+  "key" "app.kubernetes.io/component" "operator" "In" "values" (list "backend" "worker" "migrate"))) }}
+# What the API, the worker and the migration Job reach.
+{{ include "xygnal.networkPolicy.head" (list . "backend-egress") }}
+spec:
+  podSelector:
+    {{- toYaml $server | nindent 4 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "xygnal.networkPolicy.dns" . | nindent 4 }}
+    # The worker waits for the API.
+    - to:
+        {{- include "xygnal.networkPolicy.peer" (list . "backend") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    {{- if .Values.postgresql.enabled }}
+    - to:
+        {{- include "xygnal.networkPolicy.peer" (list . "postgresql") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 5432
+    {{- end }}
+    {{- if $np.allowExternalEgress }}
+    - to:
+        {{- include "xygnal.networkPolicy.anywhere" . | nindent 8 }}
+    {{- end }}
+    {{- with $np.extraEgress }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+---
+# The worker and the migration Job accept no traffic, and the API on 8080.
+{{ include "xygnal.networkPolicy.head" (list . "server-ingress") }}
+spec:
+  podSelector:
+    {{- toYaml $server | nindent 4 }}
+  policyTypes: [Ingress]
+---
+{{ include "xygnal.networkPolicy.head" (list . "backend-ingress") }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "xygnal.componentSelectorLabels" (dict "root" . "component" "backend") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+      {{- with $np.ingressFrom }}
+      from:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- range $component := list "frontend" "worker" "test" }}
+        {{- include "xygnal.networkPolicy.peer" (list $ $component) | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# The web app accepts traffic on 8080 and reaches only the API.
+{{ include "xygnal.networkPolicy.head" (list . "frontend") }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "xygnal.componentSelectorLabels" (dict "root" . "component" "frontend") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+      {{- with $np.ingressFrom }}
+      from:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- include "xygnal.networkPolicy.peer" (list $ "test") | nindent 8 }}
+      {{- end }}
+  egress:
+    {{- include "xygnal.networkPolicy.dns" . | nindent 4 }}
+    - to:
+        {{- include "xygnal.networkPolicy.peer" (list . "backend") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 8080
+{{- if .Values.postgresql.enabled }}
+---
+# The bundled database accepts the server alone and reaches nothing.
+{{ include "xygnal.networkPolicy.head" (list . "postgresql") }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "xygnal.componentSelectorLabels" (dict "root" . "component" "postgresql") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            {{- toYaml $server | nindent 12 }}
+      ports:
+        - protocol: TCP
+          port: 5432
+{{- end }}
+{{- end }}

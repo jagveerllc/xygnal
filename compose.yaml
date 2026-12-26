@@ -1,0 +1,89 @@
+# Xygnal with docker compose: PostgreSQL, the backend (API and workers) and the web app.
+#
+#   cp .env.example .env               # then fill in the address of your Accounts installation
+#   docker compose up --build          # http://localhost:8080
+#
+# People, Teams, plans and usage live in Accounts, so the backend needs a running one (docs/self-hosting.md).
+# For local development, start only the database:  docker compose up -d --wait postgres
+
+name: xygnal
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: xygnal
+      POSTGRES_USER: xygnal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xygnal}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      # Published for `dotnet run` during development. Localhost only.
+      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "xygnal", "-d", "xygnal"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # API and workers in one process. Applies database migrations on startup. Every setting is in docs/configuration.md.
+  backend:
+    image: xygnal-backend:local
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Any other setting (Delivery__Enabled, Ai__Provider, ...) goes into .env under its name.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      App__Role: all
+      App__PublicUrl: ${APP_PUBLIC_URL:-http://localhost:${HTTP_PORT:-8080}}
+      Database__Host: postgres
+      Database__Name: xygnal
+      Database__Username: xygnal
+      Database__Password: ${POSTGRES_PASSWORD:-xygnal}
+      Database__SslMode: Disable
+      Accounts__Url: ${ACCOUNTS_URL:-}
+      Accounts__ApiUrl: ${ACCOUNTS_API_URL:-}
+      Accounts__Issuer: ${ACCOUNTS_ISSUER:-}
+      Accounts__MetadataAddress: ${ACCOUNTS_METADATA_ADDRESS:-}
+      Accounts__ClientSecret: ${ACCOUNTS_CLIENT_SECRET:-}
+      App__SigningSecret: ${APP_SIGNING_SECRET:-}
+      # The backend publishes no ports, so only the frontend's nginx reaches it: trust its X-Forwarded-* headers.
+      ForwardedHeaders__KnownNetworks__0: 172.16.0.0/12
+      ForwardedHeaders__KnownNetworks__1: 192.168.0.0/16
+      ForwardedHeaders__KnownNetworks__2: 10.0.0.0/8
+
+  # Web app. Proxies /api/, /mcp and /health/ to the backend.
+  frontend:
+    image: xygnal-frontend:local
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      secrets: [npmrc]
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: http://backend:8080
+      # What the browser may call besides the app: sign-in and the account center.
+      CSP_IMG_SRC: ${CSP_IMG_SRC:-}
+      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:-}/
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+
+volumes:
+  postgres-data:
+
+# The frontend build's login for the private registry of the shared packages: run
+# python3 -I cloudbuild/packages.py, then build with NPMRC=$HOME/.npmrc.
+secrets:
+  npmrc:
+    file: ${NPMRC:-/dev/null}

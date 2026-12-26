@@ -1,0 +1,220 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Connections</h1>
+      <p class="page-subtitle">
+        Each account belongs to one product. Every send requires its own approval.
+      </p>
+    </div>
+    <a
+      class="btn btn-secondary"
+      [routerLink]="p.link('actions')"
+      [queryParams]="{ productId: p.productId() }"
+      >Actions</a
+    >
+  </header>
+  @if (login === 'failed' || login === 'canceled') {
+    <p class="notice mb-4" role="alert">
+      Account not connected. Check the requested permissions or start the connection again.
+    </p>
+  }
+  @if (connections.error()) {
+    <app-load-error
+      message="Couldn’t load your connections."
+      [busy]="connections.busy()"
+      (retry)="connections.refresh()"
+    />
+  } @else if (connections.result()) {
+    @if (grants()?.length) {
+      <section class="card-flush mb-8">
+        @for (g of grants(); track g.id) {
+          <div class="list-row flex-wrap">
+            <div class="grow min-w-0">
+              <h2 class="card-title">{{ names[g.channel] }} · {{ g.author }}</h2>
+              <p class="text-note">
+                {{ p.name(g.productId) }} · Expires {{ g.expiresAt | regionDate }}
+              </p>
+              @if (g.canRead) {
+                <span class="badge badge-success">Read replies</span>
+              }
+              @if (g.canPublish) {
+                <span class="badge badge-success">Publish with approval</span>
+              }
+              @if (g.connectAgain) {
+                <span class="badge badge-warning">Not connected any more</span>
+              } @else if (!g.canRead && !g.canPublish) {
+                <span class="badge badge-warning">Unavailable</span>
+              }
+              @if (g.webhook) {
+                <p class="text-note mt-2">Resend webhook URL</p>
+                <code class="text-xs">{{ g.webhook }}</code>
+              }
+            </div>
+            @if (g.connectAgain && canConnect(g.channel)) {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="busy()"
+                (click)="again(g)"
+              >
+                Connect again <span class="sr-only">{{ g.author }}</span>
+              </button>
+            }
+            <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="remove(g)">
+              Disconnect <span class="sr-only">{{ g.author }}</span>
+            </button>
+          </div>
+        }
+      </section>
+    }
+    <h2 class="section-kicker mb-3">Publishing channels</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      @for (disabled of unavailable(); track disabled.reason) {
+        <section class="card col-span-full">
+          <h3 class="card-title">{{ disabled.channels }}</h3>
+          <p class="text-note mt-2">{{ disabled.reason }}</p>
+        </section>
+      }
+      @for (c of available(); track c.channel) {
+        <section
+          class="card flex flex-col gap-3"
+          [id]="'connect-' + c.channel"
+          [class.col-span-full]="connecting() === c.channel"
+        >
+          <h3 class="card-title">{{ names[c.channel] }}</h3>
+          @if (!products().length || p.product()?.isSample) {
+            <p class="text-note">
+              Choose a real product before connecting an account. Samples are for manual actions
+              only.
+            </p>
+          } @else if (connecting() !== c.channel) {
+            <p class="text-note">{{ hints[c.channel] }}</p>
+            <button
+              type="button"
+              class="btn btn-secondary self-start mt-auto"
+              (click)="start(c.channel)"
+            >
+              Connect {{ names[c.channel] }}
+            </button>
+          } @else {
+            <form
+              class="grid gap-4 max-w-xl"
+              autocomplete="off"
+              ngNativeValidate
+              (ngSubmit)="save(c.oauth)"
+            >
+              <p class="text-note">{{ hints[c.channel] }}</p>
+              <label
+                ><span class="label">Product</span
+                ><select
+                  required
+                  class="select"
+                  name="product"
+                  [ngModel]="productId"
+                  (ngModelChange)="chooseProduct($event)"
+                  [disabled]="busy() || !!p.productId()"
+                >
+                  @for (product of products(); track product.id) {
+                    <option [value]="product.id">{{ product.name }}</option>
+                  }
+                </select></label
+              >
+              @if (c.channel === 'resend') {
+                <p class="text-note">
+                  Create a Resend webhook with this URL for sent, delivered, failed, bounced,
+                  suppressed and complained events.
+                </p>
+                <code class="text-xs">{{ origin }}/api/delivery/resend/{{ webhookId }}</code>
+                <label
+                  ><span class="label">Verified sender address</span
+                  ><input class="input" type="email" required name="sender" [(ngModel)]="author"
+                /></label>
+                <label
+                  ><span class="label">Webhook signing secret</span
+                  ><input
+                    class="input"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    name="webhook"
+                    [(ngModel)]="webhookSecret"
+                /></label>
+              }
+              @if (c.oauth) {
+                <p class="notice">
+                  You’ll sign in on {{ names[c.channel] }}. The account stays connected until the
+                  day you choose.
+                  @if (c.channel === 'linkedin') {
+                    LinkedIn asks for a new sign-in after 60 days.
+                  }
+                </p>
+              } @else {
+                <label
+                  ><span class="label">{{
+                    c.channel === 'caxadia' || c.channel === 'resend'
+                      ? 'API key'
+                      : 'User access token'
+                  }}</span>
+                  <input
+                    class="input"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    name="token"
+                    [(ngModel)]="token"
+                /></label>
+              }
+              <label
+                ><span class="label">Connection expires (local time)</span
+                ><input
+                  class="input"
+                  required
+                  name="expires"
+                  type="datetime-local"
+                  [(ngModel)]="expiresAt"
+              /></label>
+              <label class="text-sm flex gap-2 items-center"
+                ><input
+                  class="checkbox"
+                  type="checkbox"
+                  name="publish"
+                  [(ngModel)]="canPublish"
+                />Allow publishing after individual approval</label
+              >
+              @if (error()) {
+                <p class="field-error" role="alert">{{ error() }}</p>
+              }
+              <div class="page-actions">
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  [disabled]="
+                    (!c.oauth && !token) ||
+                    !expiresAt ||
+                    busy() ||
+                    (c.channel !== 'caxadia' && !canPublish)
+                  "
+                >
+                  {{ c.oauth ? 'Continue to ' + names[c.channel] : 'Connect account' }}
+                </button>
+                <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="start('')">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          }
+        </section>
+      }
+    </div>
+    @if (!available().length && p.workspace.canEdit() && p.products().length) {
+      <a
+        class="btn btn-secondary mt-4"
+        [routerLink]="p.link('actions')"
+        [queryParams]="{ productId: p.productId(), new: true }"
+        >Create a manual action</a
+      >
+    }
+  } @else {
+    <p role="status" class="text-note">Checking channels…</p>
+  }
+</div>

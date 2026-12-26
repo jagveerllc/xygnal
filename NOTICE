@@ -1,0 +1,14 @@
+Xygnal
+Copyright (C) 2026 The Xygnal Authors
+SPDX-License-Identifier: AGPL-3.0-only
+
+"The Xygnal Authors" are Jagveer Technologies LLC, which started this
+project, and the people and organizations who have contributed to it since;
+the repository's history records who they are.
+
+This project includes code adapted from Biostox, including the OIDC token
+policy, deployment templates, chart and application shell.
+Copyright (C) 2026 The Biostox Authors. AGPL-3.0-only.
+
+The shared Jagveer UI components are derived from Jagveer Accounts.
+See LICENSE and catalog/ for the software license and dataset notices.

@@ -1,0 +1,322 @@
+[
+  {
+    "set": "tune",
+    "name": "Example Invoices",
+    "audience": "Freelance illustrators and designers",
+    "problem": "Sending invoices, chasing late payments and keeping client contracts in one place",
+    "asks": [
+      "What do you all use for invoicing? I'm a freelance illustrator and spreadsheets are killing me",
+      "Client is 60 days late paying for a logo project. How do you chase without burning the relationship?",
+      "Looking for a simple way to bill clients as a solo graphic designer, nothing with payroll",
+      "Is there an app that sends reminders when a customer hasn't paid? I do book covers on commission",
+      "Need a contract template and somewhere to track who signed it, first year freelancing"
+    ],
+    "fits": [
+      "How I doubled my freelance design rates in a year",
+      "Illustrators: how do you handle deposits for commissions?",
+      "Monthly thread: share your freelance wins and horror stories",
+      "Call for speakers: Independent Creatives Meetup, talks on running a design business",
+      "Late payment law changes this January and what it means for sole traders"
+    ],
+    "other": [
+      "Which bank gives the best late fee waiver on credit cards?",
+      "Senior product designer wanted, full time, on site in Leeds",
+      "My landlord wants payments in cash and keeps no records",
+      "Procreate brush pack for clouds, free this weekend",
+      "How do I keep my cat off the keyboard while working from home?",
+      "Is it safe to send a passport photo to a client portal of my dentist?",
+      "Contract bridge club looking for a fourth player",
+      "Enterprise procurement team seeks consultant for SAP invoice matching across 40 countries",
+      "What place do you keep your sketchbooks so they stay flat?",
+      "Late bus again, third time this week"
+    ]
+  },
+  {
+    "set": "tune",
+    "name": "Example Lab",
+    "audience": "Physics and maths teachers, university lecturers",
+    "problem": "Showing how a system behaves with interactive simulations that students can change",
+    "asks": [
+      "Any good interactive demos for teaching damped oscillation to 16 year olds?",
+      "I want my students to play with the parameters of a pendulum in the browser, what should I use?",
+      "Looking for simulations for an online thermodynamics course, ideally ones I can edit",
+      "How do you explain chaos theory in class without the maths scaring everyone?",
+      "Call for workshops: Computational Physics in the Classroom, submit by February"
+    ],
+    "fits": [
+      "New teacher here, what helped you make electromagnetism less dry?",
+      "Lecturers, how do you use notebooks in first year mechanics?",
+      "Our department is moving labs online next term",
+      "The best visual explanation of entropy I have seen",
+      "Conference on physics education opens registration"
+    ],
+    "other": [
+      "Teachers' pay dispute: union announces new strike dates",
+      "How to change the behaviour of a dropdown in our design system",
+      "Racing simulation wheel under 300, any tips?",
+      "Students can now apply for the housing lottery",
+      "My sleep system: earplugs, mask and a fan",
+      "The Sims expansion pack crashes when I change outfits",
+      "University football results from the weekend",
+      "What's the best operating system for an old laptop?",
+      "Interactive theatre show about a detective, tickets on sale",
+      "How can I behave better in meetings when I'm annoyed?"
+    ]
+  },
+  {
+    "set": "tune",
+    "name": "Example Backups",
+    "audience": "Small development teams that run their own PostgreSQL",
+    "problem": "Automatic database backups, and proof that a restore works",
+    "asks": [
+      "We lost two days of data because our pg_dump cron job had been failing silently. What do you use instead?",
+      "How often do you test restoring your Postgres backups? Honest answers please",
+      "Looking for a self-hosted tool to schedule database dumps to S3 with alerts",
+      "Point in time recovery for a small team without a DBA, is it realistic?",
+      "What's your disaster recovery plan for a single Postgres box on Hetzner?"
+    ],
+    "fits": [
+      "Moving from managed Postgres to our own VM: lessons after six months",
+      "PostgreSQL 18 upgrade notes for small shops",
+      "PGConf call for papers is open until March",
+      "Ask: what's in your self-hosted stack this year?",
+      "Post-mortem: how a dropped table took us offline for four hours"
+    ],
+    "other": [
+      "Small team of volunteers cleans up the river bank",
+      "Proof that my sourdough works at altitude",
+      "Backup goalkeeper signs a two year deal",
+      "How do I restore an old oak table without sanding it?",
+      "Automatic or manual for a first car?",
+      "Real estate development teams face new zoning rules",
+      "Does running every day work for losing weight?",
+      "My phone backup filled up my cloud storage, how do I delete photos?",
+      "Database of birds seen in Norfolk, updated daily",
+      "Run club looking for new members on Tuesdays"
+    ]
+  },
+  {
+    "set": "tune",
+    "name": "Example Choir",
+    "audience": "Community choirs and their conductors",
+    "problem": "Sharing sheet music, rehearsal recordings and attendance with singers",
+    "asks": [
+      "How does your choir share practice tracks? We still email MP3s to 60 people",
+      "Is there something better than a WhatsApp group for knowing who's coming to rehearsal on Tuesday?",
+      "Looking for an app where our singers can open scores on a tablet and hear their part",
+      "Our conductor wants everyone to learn alto lines at home. Tools?",
+      "Need a way to keep track of which singer has which printed score"
+    ],
+    "fits": [
+      "Tips for running a community choir with mixed abilities",
+      "National choral festival invites applications from amateur groups",
+      "What repertoire works for a small choir with only two tenors?",
+      "Choir directors' forum meets online on the first Monday of the month",
+      "How we grew our singing group from 12 to 80 members"
+    ],
+    "other": [
+      "Sheet metal supplier needed in Bristol",
+      "Community garden needs help with compost",
+      "Recording a podcast in a room with an echo, any fixes?",
+      "Attendance at the match hit a new record",
+      "Bus conductor retires after 40 years",
+      "Sharing a flat with a friend: what could go wrong?",
+      "Excel sheet for tracking my running times",
+      "Taylor Swift tickets for sale, two seats together",
+      "How do I mute the music in this game?",
+      "Semiconductor shares fall after earnings"
+    ]
+  },
+  {
+    "set": "tune",
+    "name": "Example Meals",
+    "audience": "Parents of children with food allergies",
+    "problem": "Planning family meals that are safe and that everyone will eat",
+    "asks": [
+      "My son was just diagnosed with a nut and egg allergy. How do you plan dinners for the whole family?",
+      "Looking for a weekly menu app that can leave out dairy and sesame",
+      "Tired of cooking two dinners every night because of my daughter's allergies",
+      "How do you make a shopping list you can trust when a kid can't have gluten?",
+      "Dairy free lunchbox ideas a five year old will actually eat?"
+    ],
+    "fits": [
+      "School canteen says it can't guarantee nut free food",
+      "What nobody tells you after an allergy diagnosis",
+      "Allergy UK support group for families, monthly calls",
+      "Our favourite egg free birthday cake",
+      "How do other parents handle parties when their child has allergies?"
+    ],
+    "other": [
+      "Children's shoes: when should I size up?",
+      "Hay fever is awful this year, any tablets that don't make you sleepy?",
+      "Is this ladder safe to use on gravel?",
+      "Family plan prices are going up again for streaming",
+      "Everyone will want this jacket next season",
+      "Food photography course starts in May",
+      "Planning permission for a loft conversion",
+      "The planning meeting ran over by an hour",
+      "Eat the rich: a film review",
+      "Parents of the bride: what do you wear?"
+    ]
+  },
+  {
+    "set": "check",
+    "name": "Example Transcripts",
+    "audience": "Independent podcasters",
+    "problem": "Turning episodes into accurate transcripts, show notes and clips",
+    "asks": [
+      "What's the cheapest accurate way to get my podcast transcribed?",
+      "I spend three hours writing show notes for every episode, how do you do it faster?",
+      "Looking for a tool that finds good short clips in a one hour interview",
+      "Speech to text that copes with two Scottish hosts?",
+      "Do captions and transcripts help people find your show?"
+    ],
+    "fits": [
+      "How I got my first 1,000 podcast listeners",
+      "Podcasting microphones under 100 for beginners",
+      "Podcast festival opens its call for live shows",
+      "Weekly thread for indie podcasters: introduce your show",
+      "Editing an interview when the guest talks over you"
+    ],
+    "other": [
+      "Last night's episode of the bake off was a mess",
+      "My college lost my transcript and the deadline is tomorrow",
+      "Hair clips that don't slide out?",
+      "Turning a garage into a home gym",
+      "Independent bookshop opens in Ludlow",
+      "Is the show worth seeing at the matinee?",
+      "Notes on turning 40",
+      "How accurate are cheap kitchen scales?",
+      "Turn off notifications for one group only?",
+      "Independent candidates gain seats in local elections"
+    ]
+  },
+  {
+    "set": "check",
+    "name": "Example Bikes",
+    "audience": "Independent bike shops and repair workshops",
+    "problem": "Keeping track of parts in stock, repair bookings and trade-ins",
+    "asks": [
+      "Bike shop owners: what do you use to track inventory across two locations?",
+      "We keep double-booking repairs in our workshop. Paper diary has to go, any software?",
+      "Looking for a point of sale that understands bicycle parts and serial numbers",
+      "How do you know when to reorder chains and cassettes?",
+      "I took over a small cycle repair place and the stock is a mystery. Where do I start?"
+    ],
+    "fits": [
+      "What margins should a local bike shop aim for on accessories?",
+      "Cycle trade show in March: exhibitor applications open",
+      "How our workshop trains new mechanics",
+      "Is there still money in second-hand bikes?",
+      "Cargo bike servicing is taking over our repair stand"
+    ],
+    "other": [
+      "Stock market closes lower on rate fears",
+      "Keeping track of my reading this year, 42 books so far",
+      "Running track closed for resurfacing",
+      "Which exercise bike folds away?",
+      "Trade union votes on the new offer",
+      "Parts of the city were without power last night",
+      "Workshop on mindful parenting this Saturday",
+      "Independent review of the hospital published",
+      "How do I repair a cracked phone screen?",
+      "Bookings are open for Christmas lunch"
+    ]
+  },
+  {
+    "set": "check",
+    "name": "Example Grants",
+    "audience": "Small charities and nonprofits",
+    "problem": "Finding grants, writing applications and reporting to funders",
+    "asks": [
+      "We're a tiny charity with no fundraiser. How do you find funders who support youth work?",
+      "Anyone have a system for grant deadlines? We missed one by a day",
+      "First time writing a funding bid, what do reviewers want to see?",
+      "Looking for software to manage reports to six different foundations",
+      "How do you show impact to a funder when you only have two staff?"
+    ],
+    "fits": [
+      "Community foundation opens its spring fund for local groups",
+      "Trustees, how often do you review your fundraising plan?",
+      "Free training for voluntary organisations in the north east",
+      "What I learned from 50 rejected applications",
+      "Nonprofit leaders' roundtable, places available"
+    ],
+    "other": [
+      "Finding Nemo is back in cinemas",
+      "Writing a job application with no experience",
+      "Hugh Grant on his new film",
+      "How do I report a pothole?",
+      "Small claims court, is it worth it?",
+      "Charity shop finds of the week",
+      "Android app asks to grant location access every time",
+      "PhD applications: how many should I send?",
+      "Reporting from the front line: a photo essay",
+      "Small kitchen, big ideas"
+    ]
+  },
+  {
+    "set": "check",
+    "name": "Example Access",
+    "audience": "Web agencies and front-end developers",
+    "problem": "Finding and fixing accessibility problems before a client's site launches",
+    "asks": [
+      "Our client wants WCAG 2.2 AA by June. How do you audit a 300 page site?",
+      "Which checker catches keyboard traps? The usual tools miss them",
+      "How do you price accessibility work for a small agency?",
+      "Screen reader testing for people who don't use one every day, where to start?",
+      "Need something in CI that fails the build on contrast errors"
+    ],
+    "fits": [
+      "The European Accessibility Act, explained for web studios",
+      "Front-end developers: what's one ARIA pattern you always get wrong?",
+      "Accessibility conference seeks case studies",
+      "How we rebuilt a menu component to work without a mouse",
+      "Handing over a website to a client without the support calls"
+    ],
+    "other": [
+      "Travel agencies are back after years of decline",
+      "Rocket launches delayed by wind",
+      "Fixing a leaking tap before the guests arrive",
+      "Spider webs in the shed, friend or foe?",
+      "Front door won't close in winter",
+      "Problems with my knee after running",
+      "New site for the farmers' market",
+      "Estate agencies' fees compared",
+      "Finding a flat in Berlin is impossible",
+      "Client dinner ideas in Lisbon?"
+    ]
+  },
+  {
+    "set": "check",
+    "name": "Example Tides",
+    "audience": "Small boat sailors and sea kayakers",
+    "problem": "Reading tide, wind and wave forecasts to decide if a trip is safe",
+    "asks": [
+      "New to sea kayaking, how do you decide it's too rough to go out?",
+      "Best app for tidal streams around Anglesey?",
+      "How do you read a tide table when the harbour isn't listed?",
+      "Looking for one forecast that shows wind against tide, I sail a 19 foot boat",
+      "Got caught by the ebb last weekend. What do you check before a coastal passage?"
+    ],
+    "fits": [
+      "Dinghy cruising association winter talks, speakers wanted",
+      "Our crossing to the Scillies in a 22 foot yacht",
+      "Paddle safety week starts on Monday",
+      "What do you carry on a day sail along the coast?",
+      "Learning to sail at 50"
+    ],
+    "other": [
+      "Tide pods recalled in three states",
+      "Small wins: I finally fixed the printer",
+      "Wind farm approved off the coast",
+      "Forecast: house prices to rise by 2 percent",
+      "A new wave of cafés on the high street",
+      "Is it safe to eat raw cookie dough?",
+      "Reading list for a long trip by train",
+      "How to decide between two job offers",
+      "Gravy boat set, never used",
+      "Heat wave tips for dogs"
+    ]
+  }
+]

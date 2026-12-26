@@ -1,0 +1,424 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Contacts</h1>
+      <p class="page-subtitle">Follow up with people who’ve been in touch about a product.</p>
+    </div>
+    @if (admin() && products().length && !p.product()?.isSample && !edit() && !contactId()) {
+      <div class="page-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [attr.aria-expanded]="importing()"
+          (click)="importing.set(!importing())"
+        >
+          Import a file
+        </button>
+        <button type="button" class="btn btn-primary" (click)="start()">Add contact</button>
+      </div>
+    }
+  </header>
+  @if (!admin()) {
+    <p class="notice">Only workspace admins and owners can see contact details.</p>
+  } @else if (!products().length || p.product()?.isSample) {
+    <div class="empty-state panel">
+      <h2 class="empty-title">Choose a real product first</h2>
+      <p class="empty-text">Sample projects don’t store contact details.</p>
+      <a class="btn btn-secondary mt-4" [routerLink]="p.link('settings/products')"
+        >Manage products</a
+      >
+    </div>
+  } @else {
+    @if (edit()) {
+      <form
+        #editor="ngForm"
+        class="card max-w-2xl space-y-4"
+        appPanelFocus
+        aria-labelledby="contact-form-title"
+        ngNativeValidate
+        (ngSubmit)="save()"
+      >
+        <h2 id="contact-form-title" class="section-title">
+          {{ contactId() ? 'Edit contact' : 'Add contact' }}
+        </h2>
+        <label class="block"
+          ><span class="label">Product</span>
+          <select
+            class="select"
+            name="product"
+            required
+            [(ngModel)]="draft.productId"
+            (ngModelChange)="resetConsent()"
+            [disabled]="!!contactId() || !!p.productId()"
+          >
+            @for (product of products(); track product.id) {
+              <option [value]="product.id">{{ product.name }}</option>
+            }
+          </select>
+        </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label
+            ><span class="label">Name</span>
+            <input
+              class="input"
+              name="name"
+              autocomplete="off"
+              required
+              maxlength="140"
+              [(ngModel)]="draft.name"
+            />
+          </label>
+          <label
+            ><span class="label">Email</span>
+            <input
+              class="input"
+              name="email"
+              type="email"
+              autocomplete="off"
+              required
+              maxlength="254"
+              [(ngModel)]="draft.email"
+              (ngModelChange)="resetConsent()"
+            />
+          </label>
+        </div>
+        @if (contactId()) {
+          @if (draft.email !== journey.result()?.contact?.email) {
+            <p class="notice notice-warning">
+              Changing the address clears email permission and cancels pending messages.
+            </p>
+          }
+        } @else {
+          <label class="block"
+            ><span class="label">How did they get in touch?</span>
+            <input
+              class="input"
+              name="source"
+              required
+              maxlength="300"
+              placeholder="e.g. Workshop registration form"
+              [(ngModel)]="draft.source"
+            />
+            <span class="hint block"
+              >Record a direct relationship. Leave people from public discussions out of
+              Contacts.</span
+            >
+          </label>
+        }
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label
+            ><span class="label">Stage</span>
+            <select class="select" name="stage" [(ngModel)]="draft.stage">
+              @for (stage of stages; track stage) {
+                <option [value]="stage">{{ stage | titlecase }}</option>
+              }
+            </select>
+          </label>
+          @if (!p.team.alone()) {
+            <label
+              ><span class="label">Owner</span>
+              <select class="select" name="owner" [(ngModel)]="draft.ownerId">
+                <option [ngValue]="null">Nobody yet</option>
+                @for (m of p.team.choices(draft.ownerId, true); track m.id) {
+                  <option [ngValue]="m.id">{{ m.name }}</option>
+                }
+              </select>
+              <span class="hint"
+                >Only admins see contacts. If you choose someone else, they get an email.</span
+              >
+            </label>
+          }
+        </div>
+        <label class="block"
+          ><span class="label">Next follow-up in your time zone</span>
+          <input
+            class="input"
+            name="followUpAt"
+            type="datetime-local"
+            [(ngModel)]="draft.followUpAt"
+          />
+        </label>
+        @if (!contactId()) {
+          <label class="flex gap-2 items-start"
+            ><input
+              class="checkbox mt-1"
+              type="checkbox"
+              name="consent"
+              [(ngModel)]="draft.consent"
+              (ngModelChange)="proof = ''"
+            />
+            They explicitly opted into marketing emails for this product.</label
+          >
+          @if (draft.consent) {
+            <label class="block"
+              ><span class="label">When and how did they opt in?</span>
+              <input class="input" name="proof" required maxlength="500" [(ngModel)]="proof" />
+            </label>
+          }
+        }
+        @if (error()) {
+          <p class="field-error" role="alert">{{ error() }}</p>
+        }
+        <div class="page-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">Save contact</button>
+          <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="cancel()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    } @else if (contactId() && journey.error()) {
+      <button type="button" class="link mb-4" (click)="go()">← All contacts</button>
+      @if (missing()) {
+        <p>This contact doesn’t exist anymore.</p>
+      } @else {
+        <app-load-error
+          message="Couldn’t load this contact."
+          [busy]="journey.busy()"
+          (retry)="journey.refresh()"
+        />
+      }
+    } @else if (contactId() && journey.result(); as opened) {
+      @let c = opened.contact;
+      <button type="button" class="link mb-4" (click)="go()" [disabled]="busy()">
+        ← All contacts
+      </button>
+      @if (error()) {
+        <p class="notice notice-danger mb-4" role="alert">{{ error() }}</p>
+      }
+      <div appPanelFocus class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section class="card space-y-4">
+          <div>
+            <div class="section-kicker">{{ p.name(c.productId) }}</div>
+            <h2 class="subhead mt-1">{{ c.name }}</h2>
+            <p class="text-fg-2">{{ c.email }}</p>
+          </div>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="text-fg-3">Source</dt>
+            <dd>{{ c.source }}</dd>
+            @if (opened.match) {
+              <dt class="text-fg-3">Met at</dt>
+              <dd>
+                <a
+                  class="link"
+                  [routerLink]="p.link('explore')"
+                  [queryParams]="{ productId: c.productId, id: c.opportunityId }"
+                  >{{ opened.match }}</a
+                >
+              </dd>
+            }
+            @if (!p.team.alone()) {
+              <dt class="text-fg-3">Owner</dt>
+              <dd>{{ p.team.owner(c.ownerId) }}</dd>
+            }
+            <dt class="text-fg-3">Stage</dt>
+            <dd>{{ c.stage | titlecase }}</dd>
+            <dt class="text-fg-3">Follow-up</dt>
+            <dd>{{ (c.followUpAt | regionDate: 'dateTime') || 'None' }}</dd>
+          </dl>
+          <div class="page-actions">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="busy()"
+              (click)="start(c)"
+            >
+              Edit
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="exportJourney(opened)">
+              Export JSON
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger-subtle btn-sm"
+              [disabled]="busy()"
+              (click)="erase(c)"
+            >
+              Erase
+            </button>
+          </div>
+          <div class="rule"></div>
+          <h3 class="card-title">Marketing email</h3>
+          <span class="badge" [class.badge-success]="c.consent">{{
+            c.consent ? 'Opted in' : 'No permission'
+          }}</span>
+          @if (permission()) {
+            <form class="space-y-3" ngNativeValidate (ngSubmit)="consent(c)">
+              <label class="block"
+                ><span class="label">{{
+                  c.consent ? 'Reason for withdrawal' : 'When and how did they explicitly opt in?'
+                }}</span>
+                <input
+                  class="input"
+                  name="permissionProof"
+                  required
+                  maxlength="500"
+                  [(ngModel)]="proof"
+                />
+              </label>
+              @if (c.consent) {
+                <p class="hint">This also cancels pending messages.</p>
+              }
+              <div class="page-actions">
+                <button type="submit" class="btn btn-secondary btn-sm" [disabled]="busy()">
+                  Confirm {{ c.consent ? 'opt-out' : 'opt-in' }}
+                </button>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  (click)="permission.set(false); proof = ''"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="page-actions">
+              @if (c.consent) {
+                <a
+                  class="btn btn-primary btn-sm"
+                  [routerLink]="p.link('actions')"
+                  [queryParams]="{ new: true, productId: c.productId, contactId: c.id }"
+                  >Draft email</a
+                >
+              }
+              <button type="button" class="btn btn-secondary btn-sm" (click)="permission.set(true)">
+                Record {{ c.consent ? 'opt-out' : 'opt-in' }}
+              </button>
+            </div>
+          }
+        </section>
+        <section class="card">
+          @if (opened.actions.length) {
+            <h2 class="section-title">Actions</h2>
+            <div class="mt-1 mb-5">
+              @for (action of opened.actions; track action.id) {
+                <a
+                  class="block py-2 hover:text-accent-fg"
+                  [routerLink]="p.link('actions')"
+                  [queryParams]="{ productId: c.productId, actionId: action.id }"
+                >
+                  {{ action.title }} <span class="badge ml-1">{{ labels[action.status] }}</span>
+                  @if (action.dueAt) {
+                    <span class="text-note ml-1">Due {{ action.dueAt | regionDate }}</span>
+                  }
+                </a>
+              }
+            </div>
+          }
+          <h2 class="section-title">Contact history</h2>
+          <form class="my-4 space-y-2" ngNativeValidate (ngSubmit)="log(c)">
+            <textarea
+              class="textarea"
+              aria-label="New note"
+              placeholder="What did you discuss?"
+              name="note"
+              required
+              maxlength="1000"
+              [(ngModel)]="note"
+            ></textarea>
+            <button type="submit" class="btn btn-secondary btn-sm" [disabled]="busy()">
+              Add note
+            </button>
+          </form>
+          <ol class="ml-1.5 border-l border-line-strong pl-5">
+            @for (item of opened.history; track $index) {
+              <li class="relative pb-5 last:pb-0">
+                <span
+                  aria-hidden="true"
+                  class="absolute -left-[25px] top-1.5 size-2 rounded-full bg-accent"
+                ></span>
+                <p class="font-medium">{{ item.kind | titlecase }}</p>
+                <p class="text-note">{{ item.at | regionDate: 'dateTime' }}</p>
+                <p class="mt-1 whitespace-pre-wrap text-fg-2">{{ item.detail }}</p>
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+    } @else if (contactId()) {
+      <p role="status">Loading this contact…</p>
+    }
+    <div [hidden]="edit() || contactId()">
+      @if (importing()) {
+        <section class="card max-w-2xl mb-5" appPanelFocus aria-labelledby="contact-file-title">
+          <h2 id="contact-file-title" class="section-title mb-4">Import contacts</h2>
+          <label class="block mb-4"
+            ><span class="label">Product</span>
+            <select class="select" [(ngModel)]="draft.productId" [disabled]="!!p.productId()">
+              @for (product of products(); track product.id) {
+                <option [value]="product.id">{{ product.name }}</option>
+              }
+            </select>
+          </label>
+          <!-- A preview is of one product. -->
+          @for (id of [draft.productId]; track id) {
+            <app-contact-file [productId]="id" (done)="importing.set(false); contacts.refresh()" />
+          }
+        </section>
+      }
+      <form class="flex gap-2 mb-4 max-w-md" (ngSubmit)="go()">
+        <input
+          class="input"
+          type="search"
+          name="search"
+          aria-label="Search contacts"
+          [(ngModel)]="search"
+          maxlength="150"
+          placeholder="Name, email or source"
+        />
+        <button type="submit" class="btn btn-secondary">Search</button>
+      </form>
+      @if (contacts.error()) {
+        <app-load-error
+          message="Couldn’t load your contacts."
+          [busy]="contacts.loading()"
+          (retry)="contacts.refresh()"
+        />
+      } @else if (contacts.items().length) {
+        <ul #rows class="card-flush">
+          @for (c of contacts.items(); track c.id) {
+            <li class="border-t border-line first:border-t-0">
+              <button
+                type="button"
+                class="list-row w-full text-left hover:bg-surface-2"
+                (click)="go(c.id)"
+              >
+                <span class="avatar shrink-0">{{ initial(c.name) }}</span>
+                <span class="min-w-0 flex-1"
+                  ><span class="block font-medium">{{ c.name }}</span>
+                  <span class="text-note"
+                    >{{ p.name(c.productId) }} · {{ c.stage | titlecase }}</span
+                  >
+                  @if (c.followUpAt) {
+                    <span class="block text-accent-fg text-xs"
+                      >Follow up {{ c.followUpAt | regionDate }}</span
+                    >
+                  }
+                </span>
+                <span class="badge" [class.badge-success]="c.consent">{{
+                  c.consent ? 'Opted in' : 'No permission'
+                }}</span>
+                <span aria-hidden="true" class="text-fg-3">›</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <app-load-more [list]="contacts" [within]="rows" />
+      } @else if (contacts.loading()) {
+        <p role="status">Loading contacts…</p>
+      } @else {
+        <div class="empty-state panel">
+          <h2 class="empty-title">{{ q() ? 'Nobody found' : 'No contacts yet' }}</h2>
+          <p class="empty-text">
+            @if (q()) {
+              No name, email or source has “{{ q() }}”.
+            } @else {
+              Add someone who reached out, record what they agreed to and set a reminder to follow
+              up.
+            }
+          </p>
+        </div>
+      }
+    </div>
+  }
+</div>

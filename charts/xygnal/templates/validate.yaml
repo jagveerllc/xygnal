@@ -1,0 +1,3 @@
+{{- /* Renders nothing: it stops an install whose values contradict each other. */}}
+{{- include "xygnal.validate" . }}
+{{- if and .Values.config.ai.matchPosts (eq .Values.config.ai.provider "none") }}{{ fail "config.ai.matchPosts needs config.ai.provider" }}{{ end }}

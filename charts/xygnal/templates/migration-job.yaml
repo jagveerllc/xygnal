@@ -1,0 +1,117 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- /*
+Schema migrations as a pre-install and pre-upgrade hook (database.migrate=job, or auto with an external database). A hook runs
+before the release's other resources are there or up to date, so it has its own ServiceAccount, Secret and ConfigMap, which go
+once it succeeds. The Job reads the database's settings alone. A Secret named in secrets.existingSecret or
+externalDatabase.existingSecret has to exist before installing.
+*/}}
+{{- define "xygnal.migration.metadata" -}}
+name: {{ .name }}
+labels:
+  {{- include "xygnal.componentLabels" (dict "root" .root "component" "migrate") | nindent 2 }}
+annotations:
+  helm.sh/hook: pre-install,pre-upgrade
+  helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+  helm.sh/hook-weight: {{ .weight | quote }}
+  {{- with .annotations }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- if eq (include "xygnal.migrateMode" .) "job" }}
+{{- $j := .Values.database.migrationJob }}
+{{- $name := include "xygnal.componentName" (list . "migrate") }}
+{{- $serviceAccount := include "xygnal.migrationServiceAccountName" . }}
+{{- $ownSecret := not (or .Values.secrets.existingSecret .Values.externalDatabase.existingSecret) }}
+{{- if .Values.serviceAccount.create }}
+# Without the app's annotations: it reaches the database with a password, and nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  {{- include "xygnal.migration.metadata" (dict "root" . "name" $serviceAccount "weight" "-10") | nindent 2 }}
+automountServiceAccountToken: false
+---
+{{- end }}
+{{- if $ownSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  {{- include "xygnal.migration.metadata" (dict "root" . "name" $name "weight" "-10") | nindent 2 }}
+type: Opaque
+data:
+  database-password: {{ .Values.secrets.databasePassword | b64enc | quote }}
+---
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  {{- include "xygnal.migration.metadata" (dict "root" . "name" $name "weight" "-10") | nindent 2 }}
+data:
+  appsettings.extra.json: |
+    {{- include "xygnal.extraSettings" . | nindent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  {{- include "xygnal.migration.metadata" (dict "root" . "name" $name "weight" "0" "annotations" $j.annotations) | nindent 2 }}
+spec:
+  backoffLimit: {{ $j.backoffLimit }}
+  activeDeadlineSeconds: {{ $j.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "xygnal.componentLabels" (dict "root" . "component" "migrate") | nindent 8 }}
+      {{- with $j.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ $serviceAccount }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- include "xygnal.imagePullSecrets" . | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with $j.initContainers }}
+      initContainers:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: migrate
+          image: {{ include "xygnal.image" (dict "root" . "name" "xygnal-backend" "image" .Values.backend.image) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: {{ .Values.config.environment | quote }}
+            - name: Database__Migrate
+              value: "only"
+            {{- include "xygnal.database.env" (dict "root" . "secretName" ($ownSecret | ternary $name .Values.secrets.existingSecret)) | trim | nindent 12 }}
+          resources:
+            {{- toYaml $j.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            {{- with $j.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $name }}
+        - name: tmp
+          emptyDir: {}
+        {{- with $j.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- range $where := list "nodeSelector" "affinity" "tolerations" }}
+      {{- with index $j $where }}
+      {{ $where }}:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}
+{{- end }}

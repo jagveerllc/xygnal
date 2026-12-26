@@ -1,0 +1,6 @@
+{
+  "/api/**": { "target": "http://localhost:5080" },
+  "/mcp": { "target": "http://localhost:5080" },
+  "/.well-known/oauth-protected-resource": { "target": "http://localhost:5080" },
+  "/.well-known/oauth-protected-resource/mcp": { "target": "http://localhost:5080" }
+}

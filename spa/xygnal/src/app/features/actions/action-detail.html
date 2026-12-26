@@ -1,0 +1,264 @@
+<section class="card max-w-3xl mx-auto grid gap-4" appPanelFocus aria-label="Action">
+  @if (missing()) {
+    <button type="button" class="link text-sm justify-self-start" (click)="closed.emit()">
+      ← All actions
+    </button>
+    <p>This action doesn’t exist anymore, or you can’t see it.</p>
+  } @else if (action.error()) {
+    <app-load-error
+      message="Couldn’t load this action."
+      [busy]="action.busy()"
+      (retry)="action.refresh()"
+    />
+  } @else if (action.result(); as a) {
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <button type="button" class="link text-sm" (click)="closed.emit()">← All actions</button>
+      <span class="badge badge-accent">{{ labels[a.status] }} · Revision {{ a.revision }}</span>
+    </div>
+    <div>
+      <p class="section-kicker">
+        {{ p.name(a.productId) }} · {{ names[a.channel] }} ·
+        {{ a.connectionId ? 'Connected' : 'Manual' }}
+      </p>
+      <h2 class="subhead mt-2">{{ a.title }}</h2>
+      <p class="text-note mt-1">
+        {{ p.team.owner(a.ownerId) }}
+        @if (a.dueAt) {
+          · Due {{ a.dueAt | regionDate: 'dateTime' }}
+        }
+        @if (a.cost) {
+          · Estimated cost {{ a.cost }} {{ a.currency }}
+        }
+        @if (a.minutes) {
+          · Took {{ time(a.minutes) }}
+        }
+      </p>
+    </div>
+    @if (a.problem) {
+      <p class="notice notice-warning">{{ a.problem }}</p>
+    }
+    @if (a.author) {
+      <p class="label">
+        From {{ a.author }} · {{ a.audience === 'team' ? 'Team only' : a.audience }}
+        @if (a.replyToId) {
+          · Reply to post {{ a.replyToId }}
+        }
+      </p>
+    }
+    @if (a.imageDigest) {
+      @if (photo()) {
+        <img [src]="photo()" [alt]="a.altText" class="max-h-96 max-w-full rounded-lg" />
+      }
+      <p class="text-note">Alt text · {{ a.altText }}</p>
+      <p class="hint break-all">SHA-256 · {{ a.imageDigest }}</p>
+    }
+    @if (error()) {
+      <p class="notice notice-danger" role="alert">{{ error() }}</p>
+    }
+    @if (preview(); as approval) {
+      <app-action-approval
+        [preview]="approval"
+        [busy]="busy()"
+        [ready]="!a.imageDigest || !!photo()"
+        (approved)="decide(a, 'approve')"
+        (closed)="preview.set(null)"
+      />
+    } @else {
+      @if (a.subject) {
+        <h3 class="card-title">{{ a.subject }}</h3>
+      }
+      @if (a.body) {
+        <p class="bg-surface-2 p-4 rounded-lg whitespace-pre-wrap text-sm">{{ a.body }}</p>
+      }
+      @if (a.destination) {
+        <p>
+          <a
+            class="link text-sm break-all"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="a.destination"
+            >Open {{ a.destination }} <span aria-hidden="true" class="external-arrow"></span
+          ></a>
+        </p>
+        <p class="text-note">Opening a link leaves the task open.</p>
+      }
+      @if (a.channel === 'reddit') {
+        <p class="notice">
+          Check subreddit rules, flair and disclosure requirements before posting manually.
+        </p>
+      }
+      @if (a.receipt) {
+        <p class="text-note">Provider receipt · {{ a.receipt }}</p>
+      }
+      @if (a.evidence) {
+        <p class="text-sm whitespace-pre-wrap">{{ a.evidence }}</p>
+      }
+      @if (canChange()) {
+        @if (finishable() || a.status === 'uncertain') {
+          <label
+            ><span class="label">{{
+              a.status === 'uncertain'
+                ? 'Check the provider and record what you found'
+                : 'What did you do? (optional)'
+            }}</span>
+            <textarea class="textarea" rows="3" [(ngModel)]="evidence" maxlength="1024"></textarea>
+          </label>
+        }
+        @if (finishable()) {
+          <label
+            ><span class="label">Minutes it took (optional)</span>
+            <input
+              class="input sm:max-w-40"
+              type="number"
+              min="0"
+              max="525600"
+              [(ngModel)]="minutes"
+            />
+          </label>
+        }
+        <div class="page-actions">
+          @if (finishable()) {
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="busy()"
+              (click)="decide(a, 'complete')"
+            >
+              Mark as done
+            </button>
+          } @else {
+            @switch (a.status) {
+              @case ('draft') {
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="busy()"
+                  (click)="decide(a, 'submit')"
+                >
+                  Submit for review
+                </button>
+              }
+              @case ('review') {
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="busy()"
+                  (click)="decide(a, a.connectionId ? 'preview' : 'ready')"
+                >
+                  {{ a.connectionId ? 'Preview delivery' : 'Mark ready to act' }}
+                </button>
+              }
+              @case ('uncertain') {
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="busy() || !evidence().trim()"
+                  (click)="decide(a, 'reconcile')"
+                >
+                  Record manual check
+                </button>
+              }
+              @case ('published') {
+                @if (a.channel === 'caxadia') {
+                  <button type="button" class="btn btn-secondary" (click)="showing.set('replies')">
+                    Read replies
+                  </button>
+                }
+              }
+            }
+          }
+          @if (a.status === 'completed' && a.opportunityId) {
+            <a
+              class="btn btn-secondary"
+              [routerLink]="p.link('actions')"
+              [queryParams]="{
+                productId: a.productId,
+                new: true,
+                opportunityId: a.opportunityId,
+                campaignId: a.campaignId,
+                title: ('Follow up: ' + a.title).slice(0, 160),
+                days: 7,
+              }"
+              >Follow up in a week</a
+            >
+          }
+          @if (['queued', 'dispatching', 'accepted'].includes(a.status)) {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="action.busy()"
+              (click)="action.refresh()"
+            >
+              Refresh status
+            </button>
+          }
+          @if (['draft', 'review', 'ready'].includes(a.status)) {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="busy()"
+              (click)="edit.emit(a)"
+            >
+              Edit draft
+            </button>
+          }
+          @if (['draft', 'review', 'ready', 'queued'].includes(a.status)) {
+            <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="cancel(a)">
+              Cancel action
+            </button>
+          }
+        </div>
+      }
+    }
+    @if (showing() === 'replies') {
+      @if (replies.error()) {
+        <app-load-error
+          compact
+          message="Couldn’t load the replies."
+          [busy]="replies.busy()"
+          (retry)="replies.refresh()"
+        />
+      }
+      @for (reply of replies.result(); track reply.id) {
+        <p class="text-sm p-3 bg-surface-2 rounded-md whitespace-pre-wrap">{{ reply.body }}</p>
+      } @empty {
+        @if (replies.result()) {
+          <p class="text-note">No visible replies yet.</p>
+        }
+      }
+    }
+    @if (!isOpen(a) && a.status !== 'canceled') {
+      <app-results class="border-t border-line pt-4" [of]="{ actionId: a.id }" [actions]="[a]" />
+    }
+    <div class="rule"></div>
+    <div class="page-actions">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [attr.aria-expanded]="showing() === 'history'"
+        (click)="showing.set(showing() === 'history' ? null : 'history')"
+      >
+        Revision history
+      </button>
+    </div>
+    @if (history.error()) {
+      <app-load-error
+        compact
+        message="Couldn’t load the history."
+        [busy]="history.busy()"
+        (retry)="history.refresh()"
+      />
+    }
+    @for (h of history.result(); track h.revision) {
+      <details class="text-sm">
+        <summary class="cursor-pointer text-fg-2">
+          Revision {{ h.revision }} · {{ labels[h.status] }} · {{ h.at | regionDate: 'dateTime' }}
+        </summary>
+        <p class="mt-2">{{ h.title }}</p>
+        <p class="text-note whitespace-pre-wrap">{{ h.body }}</p>
+      </details>
+    }
+  } @else {
+    <p role="status">Loading this action…</p>
+  }
+</section>

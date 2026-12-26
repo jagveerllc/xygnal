@@ -1,0 +1,37 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "xygnal.componentName" (list . "test") }}
+  labels:
+    {{- include "xygnal.componentLabels" (dict "root" . "component" "test") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: curl
+      image: {{ .Values.tests.image }}
+      securityContext:
+        {{- toYaml .Values.containerSecurityContext | nindent 8 }}
+        # curl_user in the curlimages/curl image.
+        runAsUser: 100
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -eu
+          backend="{{ include "xygnal.serviceUrl" (list . "backend" .Values.backend.service.port) }}"
+          frontend="{{ include "xygnal.serviceUrl" (list . "frontend" .Values.frontend.service.port) }}"
+          echo "API"
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$backend/health/ready"
+          curl -fsS "$backend/api/config" >/dev/null
+          echo
+          echo "Web app"
+          curl -fsS --retry 5 --retry-delay 2 --retry-all-errors "$frontend/health"
+          curl -fsS "$frontend/" | grep -q "<app-root"
+          echo "OK"

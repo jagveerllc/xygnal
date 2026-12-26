@@ -1,0 +1,20 @@
+{
+  "id": "xygnal",
+  "features": [
+    "agents",
+    "ai"
+  ],
+  "limits": [
+    "contacts",
+    "events",
+    "members",
+    "messages",
+    "products",
+    "source_interval_hours",
+    "sources"
+  ],
+  "meters": [
+    "xygnal.ai_tokens",
+    "xygnal.grounding_queries"
+  ]
+}

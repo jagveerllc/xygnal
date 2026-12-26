@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="../../catalog/venues.json" LogicalName="Xygnal.venues.json" />
+    <EmbeddedResource Include="../../catalog/conferences.json" LogicalName="Xygnal.conferences.json" />
+    <InternalsVisibleTo Include="Xygnal.Infrastructure" />
+    <InternalsVisibleTo Include="Xygnal.Tests" />
+    <ProjectReference Include="../Xygnal.Domain/Xygnal.Domain.csproj" />
+    <Using Include="Xygnal.Domain" />
+    <Using Include="Xygnal.Application.Abstractions" />
+    <Using Include="Xygnal.Application.Common" />
+    <Using Include="Jagveer.Platform.Contracts" />
+    <Using Include="Jagveer.Platform.Contracts.Problems" />
+    <Using Include="Jagveer.Platform.Runtime.Accounts" />
+    <Using Include="Jagveer.Platform.Runtime.Ai" />
+    <Using Include="Jagveer.Platform.Runtime.Database" />
+    <Using Include="FluentValidation" />
+    <Using Include="MediatR" />
+    <Using Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 12.5.0 is the last MediatR under Apache-2.0. The sibling products use the same one. -->
+    <PackageReference Include="MediatR" Version="12.5.0" />
+    <PackageReference Include="FluentValidation" Version="11.12.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.0-rc.37]" />
+  </ItemGroup>
+</Project>

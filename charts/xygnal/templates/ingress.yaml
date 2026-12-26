@@ -1,0 +1,52 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "xygnal.fullname" . }}
+  labels:
+    {{- include "xygnal.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- $routes := append (include "xygnal.routes" . | fromYamlArray) (dict "path" "/" "service" "frontend" "port" .Values.frontend.service.port) }}
+    {{- range $host := (.Values.ingress.hosts | default (list "")) }}
+    - {{- with $host }}
+      host: {{ . | quote }}
+      {{- end }}
+      http:
+        paths:
+          # The API's, then everything else for the web app. Health endpoints stay inside: probes reach the pods themselves.
+          {{- range $routes }}
+          - path: {{ .path }}
+            pathType: {{ .exact | default false | ternary "Exact" "Prefix" }}
+            backend:
+              service:
+                name: {{ include "xygnal.componentName" (list $ (.service | default "backend")) }}
+                port:
+                  number: {{ .port | default $.Values.backend.service.port }}
+          {{- end }}
+    {{- end }}
+    {{- range include "xygnal.own.hosts" . | fromYamlArray }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          - path: {{ .path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "xygnal.componentName" (list $ .service) }}
+                port:
+                  number: {{ .port }}
+    {{- end }}
+{{- end }}

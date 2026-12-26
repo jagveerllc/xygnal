@@ -1,0 +1,3 @@
+# This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
+# The chart's own defaults: the bundled database, reached by port-forwarding.
+{}

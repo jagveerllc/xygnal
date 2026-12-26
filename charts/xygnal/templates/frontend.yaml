@@ -1,0 +1,30 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- define "xygnal.frontend.env" -}}
+- name: API_UPSTREAM
+  value: {{ include "xygnal.frontendProxies" . | eq "true" | ternary (include "xygnal.backendUrl" .) .Values.frontend.apiUpstream | quote }}
+{{- $csp := .Values.frontend.csp }}
+- name: CSP_CONNECT_SRC
+  value: {{ prepend $csp.connectSrc (include "xygnal.origin" .Values.config.accounts.issuer) | uniq | join " " | quote }}
+- name: CSP_FRAME_SRC
+  value: {{ $csp.frameSrc | uniq | join " " | quote }}
+- name: CSP_SCRIPT_SRC
+  value: {{ $csp.scriptSrc | uniq | join " " | quote }}
+{{- $c := .Values.config }}
+{{- $page := dict "NAME" $c.instance.name "DESCRIPTION" ($c.instance.description | default $c.branding.tagline) "FAVICON" $c.branding.favicon "SOCIAL_IMAGE" $c.branding.socialImage }}
+{{- if compact (values $page) }}
+- name: INSTANCE_ORIGIN
+  value: {{ include "xygnal.origin" (include "xygnal.publicUrl" .) | quote }}
+{{- range $key, $value := $page }}
+{{- if $value }}
+- name: INSTANCE_{{ $key }}
+  value: {{ $value | replace "$" "$$" | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{ include "xygnal.own.frontendEnv" . }}
+{{- end }}
+{{- /* nginx writes its rendered configuration, its cache and its temporary files, under a read-only root filesystem. */}}
+{{- include "xygnal.deployment" (dict "root" . "component" "frontend" "values" .Values.frontend "env" (include "xygnal.frontend.env" .)
+  "writable" (dict "nginx-conf" "/etc/nginx/conf.d" "nginx-cache" "/var/cache/nginx")) }}
+---
+{{ include "xygnal.service" (dict "root" . "component" "frontend" "values" .Values.frontend.service) }}

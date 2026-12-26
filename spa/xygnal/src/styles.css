@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@jagveer/design/tailwind.css';
+@import '@jagveer/design/instance.css';
+@import './accent.css';
+@source '../node_modules/@jagveer/platform/fesm2022/*.mjs';
+
+.portfolio-bar {
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  .select {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    padding-inline-start: 0.125rem;
+  }
+}
+/* The settings are about every product. */
+.portfolio-bar:has(~ app-settings-layout) {
+  display: none;
+}
+.page {
+  overflow-wrap: anywhere;
+}
+/* A table scrolls sideways instead of breaking its words. */
+.page .data-table {
+  overflow-wrap: normal;
+}
+.page > * {
+  min-width: 0;
+}
+@media print {
+  .portfolio-bar,
+  .app-footer {
+    display: none;
+  }
+  .page {
+    padding: 0;
+  }
+}
+.page:focus {
+  outline: none;
+}
+.rule {
+  height: 1px;
+  background: var(--color-line);
+}
+.section-kicker {
+  font: 500 0.6875rem/1.6 var(--font-mono);
+  color: var(--accent-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.115em;
+}
+.subhead {
+  font: 600 clamp(1.15rem, 2.4vw, 1.55rem)/1.28 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.text-note {
+  color: var(--color-fg-3);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.page .input,
+.page .select,
+.page .textarea,
+.dialog .input,
+.dialog .select,
+.dialog .textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  /* Not the pages inside the settings' frame, which have no padding. */
+  .page:not(.page *) {
+    padding-top: 1.25rem;
+  }
+  .page-header {
+    margin-bottom: 1.25rem;
+  }
+  .btn:not(.btn-icon),
+  .input,
+  .select {
+    min-height: 2.5rem;
+  }
+  .input,
+  .textarea,
+  .select {
+    font-size: 1rem;
+  }
+  .btn {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+.external-arrow {
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' fill='none' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13 13 3M4 3h9v9'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}

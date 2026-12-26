@@ -1,0 +1,79 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+{{- if .Values.httpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "xygnal.fullname" . }}
+  labels:
+    {{- include "xygnal.labels" . | nindent 4 }}
+  {{- with .Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- tpl (toYaml .Values.httpRoute.parentRefs) . | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    # The API. Health endpoints stay inside: probes reach the pods themselves.
+    - matches:
+        {{- $others := list }}
+        {{- range include "xygnal.routes" . | fromYamlArray }}
+        {{- if .service }}
+        {{- $others = append $others . }}
+        {{- else }}
+        - path:
+            type: {{ .exact | default false | ternary "Exact" "PathPrefix" }}
+            value: {{ .path }}
+        {{- end }}
+        {{- end }}
+      backendRefs:
+        - name: {{ include "xygnal.componentName" (list . "backend") }}
+          port: {{ .Values.backend.service.port }}
+    {{- range $others }}
+    - matches:
+        - path:
+            type: {{ .exact | default false | ternary "Exact" "PathPrefix" }}
+            value: {{ .path }}
+      backendRefs:
+        - name: {{ include "xygnal.componentName" (list $ .service) }}
+          port: {{ .port }}
+    {{- end }}
+    # Everything else is the web app.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "xygnal.componentName" (list . "frontend") }}
+          port: {{ .Values.frontend.service.port }}
+{{- range include "xygnal.own.hosts" . | fromYamlArray }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "xygnal.componentName" (list $ .name) }}
+  labels:
+    {{- include "xygnal.componentLabels" (dict "root" $ "component" .name) | nindent 4 }}
+  {{- with $.Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- tpl (toYaml (.parentRefs | default $.Values.httpRoute.parentRefs)) $ | nindent 4 }}
+  hostnames:
+    - {{ .host | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .path }}
+      backendRefs:
+        - name: {{ include "xygnal.componentName" (list $ .service) }}
+          port: {{ .port }}
+{{- end }}
+{{- end }}

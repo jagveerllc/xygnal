@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Xygnal.Api/Xygnal.Api.csproj" />
+  <Project Path="Xygnal.Application/Xygnal.Application.csproj" />
+  <Project Path="Xygnal.Domain/Xygnal.Domain.csproj" />
+  <Project Path="Xygnal.Infrastructure/Xygnal.Infrastructure.csproj" />
+  <Project Path="Xygnal.Tests/Xygnal.Tests.csproj" />
+</Solution>

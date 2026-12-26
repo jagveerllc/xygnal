@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="Xygnal.Tests" />
+    <ProjectReference Include="../Xygnal.Domain/Xygnal.Domain.csproj" />
+    <Using Include="Xygnal.Domain" />
+    <ProjectReference Include="../Xygnal.Application/Xygnal.Application.csproj" />
+    <Using Include="Xygnal.Application" />
+    <Using Include="Xygnal.Application.Common" />
+    <Using Include="Jagveer.Platform.Contracts.Problems" />
+    <Using Include="Jagveer.Platform.Runtime.Ai" />
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.0-rc.37]" />
+  </ItemGroup>
+</Project>

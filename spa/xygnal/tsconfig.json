@@ -1,0 +1,47 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@/*": ["./src/app/*"],
+      "@/core/*": ["./src/app/core/*"],
+      "@/core/services": ["./src/app/core/services/index.ts"],
+      "@/core/auth": ["./src/app/core/auth/index.ts"],
+      "@/core/config": ["./src/app/core/config/index.ts"],
+      "@/shared/*": ["./src/app/shared/*"],
+      "@/shared/components": ["./src/app/shared/components/index.ts"],
+      "@/features/*": ["./src/app/features/*"],
+      "@/layouts/*": ["./src/app/layouts/*"],
+      "@/layouts": ["./src/app/layouts/index.ts"],
+      "@/api/*": ["./src/app/api/*"],
+      "@/api": ["./src/app/api/index.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+# Release on Cloud Build: a tag vX.Y.Z (or vX.Y.Z-<pre-release>) on a commit of main that CI has verified (trigger
+# release-<repository>) publishes, at that version:
+#
+#   $_REGISTRY/images/<image>           each image in cloudbuild/images.txt (linux/amd64); a final version also moves X.Y
+#                                       and latest, once everything is there
+#   oci://$_REGISTRY/charts/<chart>     each chart in charts/, version and appVersion X.Y.Z
+#
+# A version is published once: a tag whose images exist is refused.
+#
+# This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
+
+substitutions:
+  _CONNECTION: ""
+  _REGISTRY: ""
+  _NPM_REGISTRY: ""
+  _NUGET_REPOSITORY: ""
+  _PACKAGE_READER: ""
+  _TEST_COMMIT: ""
+  _TEST_TAG: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+  machineType: E2_HIGHCPU_8
+  env:
+    - BUILD_ID=$BUILD_ID
+    - PROJECT_ID=$PROJECT_ID
+    - LOCATION=$LOCATION
+    - COMMIT_SHA=$COMMIT_SHA
+    - TAG_NAME=$TAG_NAME
+    - REPO_NAME=$REPO_NAME
+    - CONNECTION=$_CONNECTION
+    - REGISTRY=$_REGISTRY
+    - NPM_REGISTRY=$_NPM_REGISTRY
+    - NUGET_REPOSITORY=$_NUGET_REPOSITORY
+    - PACKAGE_READER=$_PACKAGE_READER
+    - TEST_COMMIT=$_TEST_COMMIT
+    - TEST_TAG=$_TEST_TAG
+
+timeout: 2400s
+
+steps:
+  - id: version
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_release_begin"]
+
+  - id: images
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_release_images"]
+
+  - id: charts
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_release_charts"]
+
+  - id: promote-aliases
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_release_aliases"]

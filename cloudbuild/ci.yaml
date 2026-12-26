@@ -1,0 +1,158 @@
+# CI on Cloud Build: every push to main (trigger ci-<repo>), in parallel lines on one machine:
+#
+#   scripts    shellcheck, yamllint, and no secrets in the repository's history
+#   backend    restore, build, missing-migration check and every test, against PostgreSQL 17
+#   frontend   lint, format, typecheck and unit tests of the SPA (the images line runs its production build)
+#   chart      helm lint, Kubernetes' schemas and template assertions for every ci/*-values.yaml
+#   images     the images of images.txt, then the compose stack from them with a stand-in for Accounts:
+#              scripts/compose-smoke.sh and the browser tests (test/e2e)
+#
+# A failed check doesn't stop the others; the last step fails the build and names them. Test results go to
+# $_CI_REPORTS/$BUILD_ID/ when the trigger sets _CI_REPORTS. Nothing is pushed: publish.yaml publishes. The cb_ functions
+# are lib.sh's.
+
+substitutions:
+  _REGISTRY: ""
+  _NPM_REGISTRY: ""
+  _NUGET_REPOSITORY: ""
+  _PACKAGE_READER: ""
+  _CI_REPORTS: ""
+  _CONNECTION: ""
+  _TEST_COMMIT: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+  machineType: E2_HIGHCPU_8
+  env:
+    - BUILD_ID=$BUILD_ID
+    - PROJECT_ID=$PROJECT_ID
+    - LOCATION=$LOCATION
+    - COMMIT_SHA=$COMMIT_SHA
+    - REGISTRY=$_REGISTRY
+    - NPM_REGISTRY=$_NPM_REGISTRY
+    - NUGET_REPOSITORY=$_NUGET_REPOSITORY
+    - PACKAGE_READER=$_PACKAGE_READER
+    - CI_REPORTS=$_CI_REPORTS
+    - CONNECTION=$_CONNECTION
+    - REPO_NAME=$REPO_NAME
+    - TEST_COMMIT=$_TEST_COMMIT
+    - DOTNET_NOLOGO=true
+    - DOTNET_CLI_TELEMETRY_OPTOUT=true
+
+timeout: 2700s
+
+steps:
+  # The checks of the source files come before anything writes to the checkout. Then the locked shared packages.
+  - id: scripts
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        cb_begin_ci
+        cb_check lint cb_lint
+        cb_check secrets cb_secrets
+        python3 -I cloudbuild/packages.py
+        cb_postgres
+
+  - id: backend
+    waitFor: [scripts]
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    entrypoint: bash
+    env:
+      - XYGNAL_TEST_POSTGRES=Host=ci-postgres;Port=5432;Username=postgres;Password=postgres
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        backend() {
+          cd backend
+          dotnet restore --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+          dotnet build --no-restore --configuration Release
+          ./scripts/check-migrations.sh --configuration Release --no-build
+          dotnet test --no-build --configuration Release --logger "console;verbosity=normal" \
+            --logger "trx;LogFilePrefix=backend" --results-directory /workspace/ci-reports/backend
+          cb_no_skips /workspace/ci-reports/backend
+        }
+        cb_check backend backend
+
+  - id: frontend
+    waitFor: [scripts]
+    name: mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        frontend() {
+          cd spa/xygnal
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run lint
+          npm run format:check
+          npm run typecheck
+          npm test -- --watch=false
+        }
+        cb_check frontend frontend
+
+  - id: chart
+    waitFor: [scripts]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_check chart cb_charts"]
+
+  # Loaded into the build's Docker as the compose file's xygnal-<component>:local.
+  - id: images
+    waitFor: [scripts]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_check images cb_build_images load"]
+
+  # The stack from those images on the build VM's 127.0.0.1. Its stand-in for Accounts is in the web app's packages, which
+  # the frontend step installed.
+  - id: stack
+    waitFor: [images, frontend]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    env:
+      - COMPOSE_PROJECT_NAME=xygnal-ci
+      - COMPOSE_FILE=compose.yaml:test/e2e/compose.e2e.yaml
+      - HTTP_PORT=18080
+      - POSTGRES_PORT=15432
+      - ACCOUNTS_PORT=18081
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        if cb_failed images; then cb_log "an image failed to build: no stack"; exit 0; fi
+        cb_compose_override > "$${CB_DIR}/compose.engine.yaml"
+        export COMPOSE_FILE="$${COMPOSE_FILE}:$${CB_DIR}/compose.engine.yaml"
+        stack() {
+          docker compose up --no-build --wait --wait-timeout 300
+          cb_install jq
+          cb_host_run "$${CB_DOCKER_IMAGE}" scripts/compose-smoke.sh http://localhost:18080
+          cb_host_run "$${CB_PLAYWRIGHT_IMAGE}" 'cd test/e2e && npm ci --no-audit --no-fund && npm run lint && npm run typecheck &&
+            APP=http://localhost:18080 ACCOUNTS=http://localhost:18081 npm test'
+        }
+        cb_check stack stack
+        if cb_failed stack; then docker compose ps -a; docker compose logs --no-color --tail 300; fi
+        docker compose down --volumes >/dev/null 2>&1 || true
+
+  # Test results, whatever the checks found.
+  - id: reports
+    waitFor: [backend, frontend, chart, stack]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        cb_upload_reports ci-reports
+        cb_upload_reports test/e2e/playwright-report
+
+  - id: ci-verified
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_verify_ci lint secrets backend frontend chart images stack"]

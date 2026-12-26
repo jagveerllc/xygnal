@@ -1,0 +1,11 @@
+# This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
+# What every install says: where the images are, and Accounts with the secret of its client. Each *-values.yaml adds to it.
+global:
+  imageRegistry: registry.example.org
+config:
+  accounts:
+    url: https://account.example.org
+    apiUrl: http://accounts-api.accounts.svc.cluster.local:8080
+    issuer: https://login.example.org/realms/example
+secrets:
+  accountsClientSecret: placeholder-accounts-client-secret

@@ -1,0 +1,16 @@
+# Web research with Vertex AI, its limits and prices, and two models to choose from.
+config:
+  ai:
+    provider: vertex
+    projectId: example-project
+    model: gemini-example
+    models:
+      - { id: gemini-example, name: Example }
+      - { id: gemini-example-pro, usageMultiplier: 2.5, outputMultiplier: 12.5, cachedInputMultiplier: 0.125 }
+    thinkingLevel: low
+    matchPosts: true
+    providerLimitsVerified: true
+    dailyRequests: 400
+    queriesPerRequest: 8
+    tokenPricePerMillionUsd: 1.5
+    queryPriceUsd: 0.014

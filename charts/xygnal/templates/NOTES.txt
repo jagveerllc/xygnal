@@ -1,0 +1,3 @@
+{{ include "xygnal.notes" . }}
+
+Documentation: https://github.com/jzingh98/xygnal/tree/main/docs

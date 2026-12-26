@@ -1,0 +1,37 @@
+# The app with the shared packages' stand-in for Accounts, for tests only (test/e2e/README.md). It comes with the web app's
+# packages, so run `npm ci` in spa/xygnal first:
+#   docker compose -f compose.yaml -f test/e2e/compose.e2e.yaml up --build --wait
+services:
+  accounts:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ["node", "/accounts/server.mjs"]
+    environment:
+      APP: xygnal
+      PUBLIC_URL: http://localhost:${ACCOUNTS_PORT:-8081}
+      FEATURES: agents,ai
+      LIMITS: '{"members": null, "products": null, "sources": null, "contacts": null, "messages": null, "events": null, "source_interval_hours": 3}'
+    volumes:
+      - ./spa/xygnal/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+    ports:
+      - "127.0.0.1:${ACCOUNTS_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/test/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    depends_on:
+      accounts:
+        condition: service_healthy
+    environment:
+      Accounts__Url: http://localhost:${ACCOUNTS_PORT:-8081}
+      Accounts__ApiUrl: http://accounts:8080
+      Accounts__Issuer: http://localhost:${ACCOUNTS_PORT:-8081}
+      Accounts__MetadataAddress: http://accounts:8080/.well-known/openid-configuration
+      Accounts__ClientSecret: test-only
+      App__SigningSecret: for-tests-only-never-for-production
+
+  frontend:
+    environment:
+      CSP_CONNECT_SRC: http://localhost:${ACCOUNTS_PORT:-8081}

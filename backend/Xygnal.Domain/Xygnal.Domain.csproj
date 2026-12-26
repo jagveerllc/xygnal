@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Xygnal.Tests" />
+    <Using Include="Jagveer.Platform.Contracts.Problems" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.0-rc.37]" />
+  </ItemGroup>
+</Project>

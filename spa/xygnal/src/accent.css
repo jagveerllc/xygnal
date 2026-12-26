@@ -1,0 +1,15 @@
+/*
+ * Xygnal's accent: orange. This file is a copy: change it in the shared packages' repository (shared/brands),
+ * whose tools/repos.py keeps every copy the same.
+ */
+:root {
+  --accent: #ff9e68;
+  --accent-hover: #ffb589;
+  --on-accent: #261002;
+  --accent-fg: #ffac7d;
+}
+
+/* Text and lines in the accent colour need a darker shade on light pages. */
+:root[data-theme='light'] {
+  --accent-fg: #7f4f34;
+}

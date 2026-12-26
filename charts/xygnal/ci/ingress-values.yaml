@@ -1,0 +1,22 @@
+# This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
+# The bundled database behind an Ingress with TLS, with network policies and disruption budgets.
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+  hosts: [xygnal.example.org]
+  tls:
+    - secretName: xygnal-tls
+      hosts: [xygnal.example.org]
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+podDisruptionBudget:
+  enabled: true
+backend:
+  replicaCount: 2
+frontend:
+  replicaCount: 2

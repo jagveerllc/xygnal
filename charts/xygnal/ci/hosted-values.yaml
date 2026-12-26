@@ -1,0 +1,46 @@
+# This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
+# A database and a Secret of your own, behind a Gateway of Google Cloud: its proxies' ranges, and its own address as a /32.
+postgresql:
+  enabled: false
+externalDatabase:
+  host: postgres.example.internal
+  existingSecret: xygnal-db
+  passwordKey: password
+  maxPoolSize: 4
+database:
+  migrationJob:
+    serviceAccount:
+      name: xygnal-migrate-staging
+serviceAccount:
+  name: xygnal-staging
+  annotations:
+    example.org/workload-identity: xygnal
+secrets:
+  existingSecret: xygnal-secrets
+config:
+  forwardedHeaders:
+    knownNetworks: [35.191.0.0/16, 130.211.0.0/22, 203.0.113.10/32]
+    forwardLimit: 2
+httpRoute:
+  enabled: true
+  parentRefs:
+    - { name: shared-gateway, namespace: gateway-system, sectionName: https }
+  hostnames: [xygnal.example.org]
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - ipBlock: { cidr: 35.191.0.0/16 }
+  allowExternalEgress: true
+  extraEgress:
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: accounts } } }]
+      ports: [{ protocol: TCP, port: 8080 }]
+backend:
+  extraEnv:
+    - { name: Logging__LogLevel__Default, value: Warning }
+  extraEnvFrom:
+    - configMapRef: { name: '{{ .Release.Name }}-extra-env' }
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata: { name: '{{ .Release.Name }}-extra-env' }
+    data: { EXTRA: rendered with tpl }

@@ -1,0 +1,321 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Sources</h1>
+      <p class="page-subtitle">Control what Xygnal collects for each product.</p>
+    </div>
+    <div class="page-actions">
+      <a
+        class="btn btn-secondary"
+        [routerLink]="p.link('explore')"
+        [queryParams]="{ productId: p.productId() }"
+        >Explore matches →</a
+      >
+      <a class="btn btn-ghost" [routerLink]="p.link('settings/products')">Products</a>
+    </div>
+  </div>
+  @if (!p.products().length) {
+    @if (p.workspace.canEdit()) {
+      <a class="link" [routerLink]="p.link('today')">Add a product to start collecting signals →</a>
+    } @else {
+      <p class="notice notice-info">Ask a workspace member to add a product.</p>
+    }
+  } @else {
+    @if (secret(); as s) {
+      <div role="status" class="card mb-5 grid gap-3">
+        <p class="notice notice-warning">Save this signing secret now. It won’t be shown again.</p>
+        <app-copy-field label="Feedback endpoint" [text]="endpoint(s)" testId="webhook-url" />
+        <app-copy-field label="Signing secret" [text]="s.secret || ''" testId="webhook-secret" />
+        <button
+          type="button"
+          class="btn btn-secondary justify-self-start"
+          (click)="secret.set(null)"
+        >
+          Done
+        </button>
+      </div>
+    }
+    <div class="grid gap-6 lg:grid-cols-2">
+      @if (p.workspace.canEdit()) {
+        <section class="card min-w-0 self-start">
+          <h2 class="section-title">Add a source or signal</h2>
+          <div class="grid gap-3 sm:grid-cols-2 my-5">
+            <label
+              ><span class="label">Product</span>
+              <select
+                class="select"
+                [ngModel]="productId()"
+                (ngModelChange)="productId.set($event)"
+                [disabled]="busy()"
+              >
+                @for (item of p.products(); track item.id) {
+                  <option [value]="item.id">{{ p.name(item.id) }}</option>
+                }
+              </select>
+            </label>
+            <label
+              ><span class="label">Source</span>
+              <select
+                class="select"
+                [ngModel]="kind()"
+                (ngModelChange)="kind.set($event)"
+                [disabled]="busy()"
+              >
+                @for (item of options(); track item.id) {
+                  <option [value]="item.id">{{ item.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @if (kind() === 'manual') {
+            <app-signal-form [productId]="productId()" (done)="imported($event)" />
+          } @else if (kind() === 'file') {
+            <!-- A preview is of one product. -->
+            @for (id of [productId()]; track id) {
+              <app-signal-file [productId]="id" (done)="imported($event)" />
+            }
+          } @else if (kind() === 'directory') {
+            <div class="p-4 rounded-lg border border-accent-line bg-accent-soft mb-5">
+              <p class="section-kicker">Built in</p>
+              <h3 class="section-title mt-2">Starter directory</h3>
+              <p class="text-fg-2 mt-2">
+                Find communities, events, newsletters, podcasts, places to launch and grants that
+                match {{ selected()?.name }}.
+              </p>
+              <p class="text-fg-2 text-xs mt-3">
+                It stays until you remove it, and permitted assistants can read it. Always check
+                dates and rules on the site itself.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="connect()">
+              {{ busy() ? 'Checking directory…' : 'Find matches' }}
+            </button>
+            @if (error()) {
+              <p class="field-error mt-3" role="alert">{{ error() }}</p>
+            }
+          } @else {
+            @if (kind() === 'feed' && productId()) {
+              <app-find-feed
+                class="mb-5 block border-b border-line pb-5"
+                [productId]="productId()"
+                (chosen)="choose($event)"
+              />
+            }
+            <form #f="ngForm" (ngSubmit)="connect()" class="grid gap-4">
+              <label
+                ><span class="label">Name (optional)</span
+                ><input class="input" maxlength="100" name="name" [(ngModel)]="name"
+              /></label>
+              @if (kind() !== 'feedback') {
+                <label
+                  ><span class="label">Public HTTPS URL</span
+                  ><input
+                    required
+                    id="source-url"
+                    class="input"
+                    appWebAddress
+                    #address="ngModel"
+                    maxlength="2048"
+                    name="url"
+                    [(ngModel)]="url"
+                  />
+                  <app-web-address-error [of]="address" />
+                  <span class="hint"
+                    >Everyone in this workspace can see the address, so leave out private
+                    keys.</span
+                  >
+                </label>
+                <p class="text-note">
+                  @if (interval(); as hours) {
+                    Read titles, text and links every {{ hours }}
+                    {{ hours === 1 ? 'hour' : 'hours' }}.
+                  } @else {
+                    Read titles, text and links on the server schedule.
+                  }
+                  No paid search calls.
+                </p>
+              } @else {
+                <p class="text-note">
+                  Receive signed submissions with a title, description and link. Each event needs a
+                  unique ID. Keep personal information out of these fields.
+                </p>
+              }
+              <label
+                ><span class="label">Permission and retention period (1–365 days)</span
+                ><input
+                  class="input"
+                  required
+                  name="days"
+                  type="number"
+                  min="1"
+                  max="365"
+                  [(ngModel)]="days"
+              /></label>
+              <label class="flex items-start gap-2"
+                ><input
+                  class="checkbox mt-1"
+                  type="checkbox"
+                  required
+                  name="authorized"
+                  [(ngModel)]="authorized"
+                />I have permission to collect and keep this material for the selected
+                period.</label
+              >
+              @if (kind() !== 'feedback') {
+                <label class="flex items-start gap-2"
+                  ><input
+                    class="checkbox mt-1"
+                    type="checkbox"
+                    name="export"
+                    [(ngModel)]="allowExport"
+                  />Show what this source brings to permitted assistants and API keys, and in the
+                  workspace’s channel.</label
+                >
+              }
+              @if (error()) {
+                <p class="field-error" role="alert">{{ error() }}</p>
+              }
+              <button
+                type="submit"
+                [disabled]="busy() || f.invalid || !authorized"
+                class="btn btn-primary justify-self-start"
+              >
+                Connect source
+              </button>
+            </form>
+          }
+        </section>
+      }
+      <section class="min-w-0">
+        <div class="section-header">
+          <h2 class="section-title">Connected sources</h2>
+          <button class="btn btn-sm btn-ghost" type="button" (click)="sources.refresh()">
+            Check status
+          </button>
+        </div>
+        @if (sources.error()) {
+          <app-load-error
+            compact
+            message="Couldn’t load your sources."
+            [busy]="sources.busy()"
+            (retry)="sources.refresh()"
+          />
+        } @else if (sources.loading()) {
+          <p role="status">Checking sources…</p>
+        } @else {
+          @for (s of visible(); track s.id) {
+            <article class="card mb-3">
+              <div class="flex justify-between items-start gap-2">
+                <h3 class="font-medium">{{ s.name }}</h3>
+                <span
+                  class="badge capitalize"
+                  [class.badge-success]="s.status === 'ready'"
+                  [class.badge-warning]="s.status !== 'ready'"
+                  >{{ s.status }}</span
+                >
+              </div>
+              <p class="text-note">
+                {{ p.name(s.productId) }} · {{ s.itemCount }}
+                {{ s.itemCount === 1 ? 'signal' : 'signals' }}
+              </p>
+              @if (s.url) {
+                <a class="link text-xs" target="_blank" rel="noopener noreferrer" [href]="s.url"
+                  >{{ s.url }} <span aria-hidden="true" class="external-arrow"></span
+                ></a>
+              }
+              <div class="my-3 text-note">
+                <p>
+                  Last success ·
+                  {{ s.lastSuccessAt ? (s.lastSuccessAt | regionDate: 'dateTime') : 'None yet' }}
+                </p>
+                @if (s.nextRunAt) {
+                  <p>Next refresh · {{ s.nextRunAt | regionDate: 'dateTime' }}</p>
+                }
+                @if (s.expiresAt) {
+                  <p>Expires · {{ s.expiresAt | regionDate }}</p>
+                }
+                <p>
+                  {{
+                    s.allowExport
+                      ? 'Also for permitted assistants and the channel'
+                      : 'Internal use only'
+                  }}
+                </p>
+              </div>
+              @if (s.message) {
+                <p class="notice notice-warning my-3">{{ s.message }}</p>
+              }
+              @if (editing() === s.id) {
+                <app-source-edit [source]="s" (closed)="edited()" />
+              } @else if (p.workspace.canManage()) {
+                <div class="flex flex-wrap gap-2">
+                  @if (s.status !== 'expired') {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      [disabled]="busy()"
+                      (click)="editing.set(s.id)"
+                    >
+                      Edit <span class="sr-only">{{ s.name }}</span>
+                    </button>
+                    @if (canRefresh(s)) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="busy()"
+                        (click)="update(s, 'refresh')"
+                      >
+                        Refresh
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      [disabled]="busy()"
+                      (click)="update(s, s.status === 'paused' ? 'resume' : 'pause')"
+                    >
+                      {{ s.status === 'paused' ? 'Resume' : 'Pause' }}
+                    </button>
+                    @if (s.kind === 'feedback') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="busy()"
+                        (click)="update(s, 'rotate')"
+                      >
+                        Replace secret
+                      </button>
+                    }
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-danger-subtle btn-sm"
+                    [disabled]="busy()"
+                    (click)="update(s, 'delete')"
+                  >
+                    Remove
+                  </button>
+                </div>
+              }
+            </article>
+          } @empty {
+            <div class="panel p-6">
+              <p class="font-medium">
+                No sources{{ p.product() ? ' for ' + p.product()?.name : '' }} yet
+              </p>
+              <p class="page-subtitle">
+                @if (p.workspace.canManage()) {
+                  Start with the starter directory, or add a feed that your audience reads.
+                } @else if (p.workspace.canEdit()) {
+                  Add something you found, or ask an admin of this workspace to connect a source.
+                } @else {
+                  Ask an admin of this workspace to connect a source.
+                }
+              </p>
+            </div>
+          }
+        }
+      </section>
+    </div>
+  }
+</div>
