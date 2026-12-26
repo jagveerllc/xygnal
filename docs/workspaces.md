@@ -60,15 +60,15 @@ The workspace's plan in Accounts sets these limits.
 | Limit | Counts |
 | --- | --- |
 | `products` | Products, samples excluded |
-| `sources` | Connected sources that run at once. Paused ones and members' own signals don't count |
-| `source_interval_hours` | The shortest time between two refreshes of a source |
+| `sources` | Connected sources that run at once. Paused ones, those of a sample product and members' own signals don't count |
+| `source_interval_hours` | The shortest time between two refreshes of a source. The starter directory is read once a week on every plan |
 | `contacts` | Stored contacts |
 | `messages` | Messages sent through connected accounts in a month, posts included. One that is canceled before it goes out doesn't count |
 | `events` | Product events accepted in a month |
 
-`ai` turns on [web research](research.md), which uses the workspace's included usage and
-credit, shared by all apps. `agents` allows API keys. When a limit stops you, the message
-links to the upgrade page.
+`ai` turns on drafts, [matching by AI](discovery.md#ai-matching) and [web research](research.md), which use the workspace's
+included usage and credit, shared by all apps. `agents` allows [API keys and connected assistants](agents.md). When a limit
+stops you, the message links to the upgrade page.
 
 ## Take your work along
 

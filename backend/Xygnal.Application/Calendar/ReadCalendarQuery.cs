@@ -23,10 +23,7 @@ public sealed class ReadCalendarQueryHandler(IXygnalDbContext db, IAuthority aut
 
     public async Task<string> Handle(ReadCalendarQuery request, CancellationToken ct)
     {
-        var hash = SecretTokens.IsWellFormed(request.Secret, CalendarLinkHandler.Prefix) ? SecretTokens.Hash(request.Secret) : null;
-        var link = await db.CalendarLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Hash == hash, ct);
-        var actor = link == null ? null : await authority.ResolveAsync(link.WorkspaceId, link.UserId, ct);
-        if (actor == null) throw new RuleException(404, "Calendar not found.");
+        var actor = await FindAsync(request.Secret, ct) ?? throw new RuleException(404, "Calendar not found.");
 
         var now = clock.GetUtcNow();
         var since = now.AddDays(-PastDays);
@@ -48,6 +45,15 @@ public sealed class ReadCalendarQueryHandler(IXygnalDbContext db, IAuthority aut
             file.Add(action.Id, action.DueAt!.Value.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture), wholeDay: false,
                 ActionAccess.TitleOutside(action.Title, action.ContactId, action.Channel, action.IsInternal), $"{home}/actions?actionId={action.Id}");
         return file.ToString();
+    }
+
+    /// <summary>Whose calendar it is, or null when the address is wrong or the person has left.</summary>
+    private async Task<Actor?> FindAsync(string secret, CancellationToken ct)
+    {
+        if (!SecretTokens.IsWellFormed(secret, CalendarLinkHandler.Prefix)) return null;
+        var hash = SecretTokens.Hash(secret);
+        var link = await db.CalendarLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Hash == hash, ct);
+        return link == null ? null : await authority.ResolveAsync(link.WorkspaceId, link.UserId, ct);
     }
 
     /// <summary>Writes RFC 5545: escaped text, and lines of at most 75 bytes.</summary>

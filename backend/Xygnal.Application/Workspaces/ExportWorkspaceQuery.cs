@@ -40,10 +40,13 @@ public sealed class ExportWorkspaceQueryHandler(IXygnalDbContext db, Opportunity
     {
         var actor = request.Actor;
         Rules.Require(actor.IsAdmin && !actor.IsDelegated, "Sign in as a workspace admin to export its work.");
-        var file = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), new FileStreamOptions
+        var options = new FileStreamOptions
         {
             Mode = FileMode.CreateNew, Access = FileAccess.ReadWrite, Options = FileOptions.Asynchronous | FileOptions.DeleteOnClose
-        });
+        };
+        // It has the workspace's contacts in it, so no other user of the machine may read it.
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        var file = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), options);
         try
         {
             await WriteAsync(file, actor, ct);

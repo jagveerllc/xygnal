@@ -23,7 +23,7 @@ backend/            .NET 10 solution (Xygnal.slnx)
   Xygnal.Infrastructure/ EF Core and migrations, Identity/ (who signed in, erasing them), workers, providers
   Xygnal.Tests/       xUnit; XYGNAL_TEST_POSTGRES enables the PostgreSQL tests
 spa/xygnal/         Angular 22 SPA (standalone components, signals, Tailwind 4); spa/xygnal/README.md
-catalog/            The bundled directory (directory.json) and its upstream notices
+catalog/            The bundled directory (venues.json, conferences.json) and its upstream notices
 scripts/            compose-smoke.sh
 test/e2e/           Playwright against the Compose stack, with @jagveerllc/platform's test-accounts in place of Accounts
 docker/             backend and frontend Dockerfiles, nginx templates

@@ -3,6 +3,20 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## Unreleased
+
+- **AI matching no longer uses up the day's posts while the workspace has no usage left.** Posts count toward `Ai:DailyPosts` only once the
+  model is asked about them.
+- A feedback event that was signed with the old secret is refused from the moment the source gets a new one, is paused or expires, also when it
+  arrives at the same time.
+- Sources of the starter directory that are read at the same time all get the day's new conferences. Before, all but the first could get the
+  old list for another week.
+- For self-hosters:
+  - With `openai` or `anthropic`, AI starts without `Ai:QueriesPerRequest` and `Ai:QueryPriceUsd`. Only `gemini` and `vertex` search the web.
+  - The file of a workspace's export can be read by the app's own user only while it is being written.
+  - Contacts that are past `Growth:ContactRetentionDays` are erased one by one, so that one that somebody is changing doesn't hold up the others.
+    The daily counts of matched posts go after 30 days.
+
 ## 0.20.0 (2026-12-26)
 
 - **Source code** in the footer leads to the source of exactly the release that runs. If you host Xygnal with changed code, set

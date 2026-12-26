@@ -39,8 +39,21 @@ public sealed class GrowthRetention(IServiceScopeFactory scopes, TimeProvider cl
         if (settings.ContactRetentionDays > 0)
         {
             var cutoff = now.AddDays(-settings.ContactRetentionDays);
-            var stale = await db.Contacts.Where(c => c.UpdatedAt < cutoff).OrderBy(c => c.UpdatedAt).Take(50).ToListAsync(ct);
-            foreach (var contact in stale) await ContactConsent.EraseAsync(db, contact, now, ct);
+            var stale = await db.Contacts.Where(c => c.UpdatedAt < cutoff).OrderBy(c => c.UpdatedAt).Take(50)
+                .Select(c => new { c.WorkspaceId, c.Id }).ToListAsync(ct);
+            // Each on its own, like any other change in its workspace, so that one that somebody changes now doesn't keep the others.
+            foreach (var row in stale)
+            {
+                db.ChangeTracker.Clear();
+                await using var tx = await db.BeginWorkspaceWriteAsync(row.WorkspaceId, ct);
+                if (await db.Contacts.SingleOrDefaultAsync(c => c.WorkspaceId == row.WorkspaceId && c.Id == row.Id && c.UpdatedAt < cutoff, ct)
+                    is not { } contact) continue;
+                await ContactConsent.EraseAsync(db, contact, now, ct);
+                try { await db.SaveChangesAsync(ct); }
+                catch (DbUpdateConcurrencyException) { continue; }
+                if (tx != null) await tx.CommitAsync(ct);
+            }
+            db.ChangeTracker.Clear();
         }
         if (settings.EventRetentionDays > 0)
         {
@@ -53,6 +66,8 @@ public sealed class GrowthRetention(IServiceScopeFactory scopes, TimeProvider cl
         await DropAsync(db.WriteReceipts.Where(r => r.At < month).OrderBy(r => r.At));
         await DropAsync(db.DeliveryEvents.Where(e => e.At < quarter).OrderBy(e => e.At));
         await DropAsync(db.AiRequests.Where(r => r.At < month).OrderBy(r => r.At));
+        var day = DateOnly.FromDateTime(month.UtcDateTime);
+        await DropAsync(db.PostJudgementDays.Where(d => d.Day < day).OrderBy(d => d.Day));
         await db.SaveChangesAsync(ct);
 
         async Task DropAsync<T>(IOrderedQueryable<T> rows) where T : class =>

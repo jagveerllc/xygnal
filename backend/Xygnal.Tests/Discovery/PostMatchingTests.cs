@@ -189,6 +189,8 @@ public sealed class PostMatchingTests : IDisposable
         Assert.Equal("usage-limit", await ProblemAsync());
         Assert.False(await PassAsync());
         Assert.Empty(judge.Asked);
+        // The model never saw them, so they don't count toward the day's posts.
+        Assert.Empty(db.PostJudgementDays);
         usage.Empty = false;
         clock.Value = clock.Value.AddHours(1);
         Assert.True(await PassAsync());

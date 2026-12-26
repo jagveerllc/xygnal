@@ -80,18 +80,21 @@ public sealed record ModelChoice(string Id, string Name, decimal UsageMultiplier
     decimal DraftCostUsd);
 
 /// <summary>Fails startup when AI is on and a limit is missing or wrong.</summary>
-public sealed class AiLimitsValidator(AiModels models) : IValidateOptions<AiLimits>
+public sealed class AiLimitsValidator(AiModels models, IOptions<AiOptions> ai) : IValidateOptions<AiLimits>
 {
     public ValidateOptionsResult Validate(string? name, AiLimits options)
     {
         if (!models.Enabled) return ValidateOptionsResult.Success;
         var failures = new List<string>();
+        // Only Google's models search the web, so with another provider there is nothing to say about searches.
+        var searches = ai.Value.Provider is AiProvider.Gemini or AiProvider.Vertex;
         Require(options.ProviderLimitsVerified, "ProviderLimitsVerified must be true: set a quota for the model at its provider first.");
         Require(options.DailyRequests is > 0 and <= 1000, "DailyRequests must be 1 to 1,000.");
-        Require(options.QueriesPerRequest is > 0 and <= 100, "QueriesPerRequest must be 1 to 100.");
+        Require(!searches || options.QueriesPerRequest is > 0 and <= 100, "QueriesPerRequest must be 1 to 100.");
         Require(options.DailyPosts is > 0 and <= 100_000, "DailyPosts must be 1 to 100,000.");
         Require(options.MaxTokens is >= 4096 and <= 32768, "MaxTokens must be 4,096 to 32,768.");
-        Require(options.TokenPricePerMillionUsd > 0 && options.QueryPriceUsd > 0, "TokenPricePerMillionUsd and QueryPriceUsd must be above 0.");
+        Require(options.TokenPricePerMillionUsd > 0, "TokenPricePerMillionUsd must be above 0.");
+        Require(!searches || options.QueryPriceUsd > 0, "QueryPriceUsd must be above 0.");
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
 
         void Require(bool valid, string message)
