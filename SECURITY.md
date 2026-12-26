@@ -6,7 +6,7 @@ Please **do not** report security vulnerabilities through public issues,
 discussions or pull requests.
 
 Report them privately through GitHub:
-[Report a vulnerability](https://github.com/jzingh98/xygnal/security/advisories/new)
+[Report a vulnerability](https://github.com/jagveerllc/xygnal/security/advisories/new)
 (the repository's **Security** tab → **Advisories** → **Report a
 vulnerability**).
 

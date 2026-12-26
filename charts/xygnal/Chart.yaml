@@ -7,16 +7,16 @@ type: application
 version: 0.1.0
 appVersion: "0.1.0"
 kubeVersion: ">=1.27.0-0"
-home: https://github.com/jzingh98/xygnal
-icon: https://raw.githubusercontent.com/jzingh98/xygnal/main/spa/xygnal/public/favicon.svg
+home: https://github.com/jagveerllc/xygnal
+icon: https://raw.githubusercontent.com/jagveerllc/xygnal/main/spa/xygnal/public/favicon.svg
 sources:
-  - https://github.com/jzingh98/xygnal
+  - https://github.com/jagveerllc/xygnal
 keywords:
   - marketing
   - discovery
   - analytics
 maintainers:
-  - name: jzingh98
-    url: https://github.com/jzingh98
+  - name: jagveerllc
+    url: https://github.com/jagveerllc
 annotations:
   artifacthub.io/license: AGPL-3.0-only
