@@ -12,7 +12,7 @@ namespace Xygnal.Tests.Research;
 
 public sealed class GoogleResearchTests
 {
-    private static ValidateOptionsResult Validate(TestAi ai) => new AiLimitsValidator(ai.Models).Validate(null, ai.Limits);
+    private static ValidateOptionsResult Validate(TestAi ai) => new AiLimitsValidator(ai.Models, Options.Create(ai.Options)).Validate(null, ai.Limits);
 
     [Fact]
     public void Research_that_is_on_needs_every_limit()
@@ -22,13 +22,26 @@ public sealed class GoogleResearchTests
         foreach (var change in new Action<AiLimits>[]
         {
             o => o.ProviderLimitsVerified = false, o => o.DailyRequests = 0, o => o.QueriesPerRequest = 101, o => o.MaxTokens = 100,
-            o => o.QueryPriceUsd = 0, o => o.DailyPosts = 0
+            o => o.QueryPriceUsd = 0, o => o.TokenPricePerMillionUsd = 0, o => o.DailyPosts = 0
         })
         {
             var ai = TestAi.Settings();
             change(ai.Limits);
             Assert.Single(Validate(ai).Failures!);
         }
+    }
+
+    [Theory]
+    [InlineData(AiProvider.OpenAI)]
+    [InlineData(AiProvider.Anthropic)]
+    public void A_provider_that_cant_search_needs_no_limits_for_searches(AiProvider provider)
+    {
+        var ai = TestAi.Settings();
+        ai.Options.Provider = provider;
+        (ai.Limits.QueriesPerRequest, ai.Limits.QueryPriceUsd) = (0, 0);
+        Assert.True(Validate(ai).Succeeded);
+        ai.Limits.DailyRequests = 0;
+        Assert.Single(Validate(ai).Failures!);
     }
 
     private sealed class SignedIn : IGoogleAccess

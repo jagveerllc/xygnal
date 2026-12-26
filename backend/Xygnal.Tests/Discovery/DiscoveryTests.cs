@@ -284,6 +284,36 @@ public sealed class DiscoveryTests : IDisposable
         Assert.Equal(401, await refused.Refused(Signed(source, "Another", null)));
     }
 
+    [Theory]
+    [InlineData("rotate")]
+    [InlineData("pause")]
+    [InlineData("expire")]
+    public async Task FeedbackThatWasSignedBeforeTheSourceChangedIsRefused(string change)
+    {
+        // As in PostgreSQL, the event and the change have a context each, and the change comes while Accounts is asked.
+        var name = Guid.NewGuid().ToString();
+        XygnalDbContext Open() => new(new DbContextOptionsBuilder<XygnalDbContext>().UseInMemoryDatabase(name).Options);
+        await using var people = Open();
+        people.Products.Add(new() { Id = product.Id, WorkspaceId = actor.WorkspaceId, Name = "Example Lab" });
+        await people.SaveChangesAsync(ct);
+        var keys = new EphemeralDataProtectionProvider();
+        using var owner = new XygnalHandlers(people, new TestAuthority(actor), time, services => services.AddSingleton<IDataProtectionProvider>(keys));
+        var source = await owner.Send(new ConnectSourceCommand(actor, new(product.Id, "feedback", Authorized: true)));
+
+        await using var context = Open();
+        using var sender = new XygnalHandlers(context, new TestAuthority(actor, () =>
+        {
+            using var other = Open();
+            var row = other.Sources.Single();
+            if (change == "rotate") SourceRules.NewSecret(keys, row);
+            else if (change == "pause") row.Status = "paused";
+            else row.ExpiresAt = time.GetUtcNow();
+            other.SaveChanges();
+        }), time, services => services.AddSingleton<IDataProtectionProvider>(keys));
+        Assert.Equal(401, await sender.Refused(Signed(source, "Python models", null)));
+        Assert.False(await people.Signals.AnyAsync(ct));
+    }
+
     private ReceiveFeedbackCommand Signed(SourceView source, string title, string? url)
     {
         var payload = JsonSerializer.SerializeToUtf8Bytes(new { eventId = Guid.NewGuid(), title, url });

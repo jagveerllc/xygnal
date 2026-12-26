@@ -46,7 +46,9 @@ public sealed class ReceiveFeedbackCommandHandler(IXygnalDbContext db, Ingestion
         // One event at a time, because each changes the source and can change the same opportunity.
         await using var tx = await db.BeginWorkspaceWriteAsync(workspaceId, ct);
         await db.Entry(source).ReloadAsync(ct);
-        if (db.Entry(source).State == EntityState.Detached || source.Status == "paused") throw Invalid();
+        // Whoever paused the source or gave it a new secret meanwhile has ended what the old one signed.
+        if (db.Entry(source).State == EntityState.Detached || source.Status == "paused" || source.ExpiresAt <= clock.GetUtcNow()
+            || SourceRules.Secret(protection, source) != secret) throw Invalid();
         var fits = await SourceRules.KeepWithinPlanAsync(db, actor, source, ct);
         if (fits)
             await ingestion.IngestAsync(await db.Products.GetAsync(workspaceId, source.ProductId, ct), source, [row], [], false, ct);

@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Net.Http.Json;
+using Xygnal.Application.Workspaces;
 using Xygnal.Domain.Actions;
 using Xygnal.Domain.Discovery;
 using Xygnal.Domain.Growth;
@@ -89,6 +90,19 @@ public sealed class ExportTests
         var picture = Assert.Single(zip.Entries, e => e.FullName.StartsWith("pictures/", StringComparison.Ordinal));
         Assert.Contains(picture.Name[..^4], files["actions.csv"]);
         Assert.Equal(3, picture.Length);
+    }
+
+    [Fact]
+    public async Task No_other_user_of_the_machine_can_read_the_file_while_it_is_there()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        await using var db = TestDb.Create();
+        using var app = new XygnalHandlers(db);
+        await using var file = Assert.IsType<FileStream>(await app.Send(new ExportWorkspaceQuery(TestDb.Owner())));
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(file.SafeFileHandle));
+        var path = file.Name;
+        await file.DisposeAsync();
+        Assert.False(File.Exists(path));
     }
 
     [PostgresFact]

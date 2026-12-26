@@ -22,6 +22,9 @@ public sealed class DirectoryTests : IDisposable
     private readonly List<Uri> requests = [];
     private bool offline;
 
+    /// <summary>What every answer waits for, if anything.</summary>
+    private TaskCompletionSource? answering;
+
     public DirectoryTests()
     {
         app = new(db, new TestAuthority(actor), time, services =>
@@ -135,6 +138,19 @@ public sealed class DirectoryTests : IDisposable
     }
 
     [Fact]
+    public async Task SourcesThatAreReadAtTheSameTimeWaitForOneDownload()
+    {
+        files["python"] = """[{"name":"PyExample","url":"https://py.example.org/","startDate":"2027-09-01"}]""";
+        answering = new();
+        var list = app.Service<ConferenceList>();
+        var readers = Enumerable.Range(0, 4).Select(_ => list.CurrentAsync(ct)).ToArray();
+        Assert.All(readers, reader => Assert.False(reader.IsCompleted));
+        answering.SetResult();
+        Assert.All(await Task.WhenAll(readers), found => Assert.Contains(found["python"], c => c.Name == "PyExample"));
+        Assert.Equal(2 * StarterDirectory.Topics.Count, requests.Count);
+    }
+
+    [Fact]
     public async Task APlaceThatLeftTheDirectoryIsWithdrawn()
     {
         await Connect();
@@ -195,12 +211,13 @@ public sealed class DirectoryTests : IDisposable
 
     private sealed class Files(DirectoryTests test) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             if (test.offline) throw new HttpRequestException("No network.");
             test.requests.Add(request.RequestUri!);
+            if (test.answering is { } answering) await answering.Task;
             var found = request.RequestUri!.AbsolutePath.Contains("/2027/") ? test.files.GetValueOrDefault(Path.GetFileNameWithoutExtension(request.RequestUri.AbsolutePath)) : null;
-            return Task.FromResult(found == null ? new HttpResponseMessage(HttpStatusCode.NotFound) : new(HttpStatusCode.OK) { Content = new StringContent(found) });
+            return found == null ? new(HttpStatusCode.NotFound) : new(HttpStatusCode.OK) { Content = new StringContent(found) };
         }
     }
 }

@@ -9,21 +9,37 @@ namespace Xygnal.Infrastructure.Discovery;
 
 /// <summary>
 /// The conferences of the directory: today's list with <c>Directory:Refresh</c>, else the one that came with this version.
-/// It is downloaded at most once a day, for all sources together. The worker asks for one source after the other.
+/// It is downloaded at most once a day, for all sources together: the first source that needs it reads it, and the others wait.
 /// </summary>
 public sealed class ConferenceList(OutboundHttp http, IOptions<DirectoryOptions> options, TimeProvider clock, ILogger<ConferenceList> log)
+    : IDisposable
 {
     internal const string Host = "raw.githubusercontent.com";
 
+    private readonly SemaphoreSlim turn = new(1, 1);
     private IReadOnlyDictionary<string, Conference[]> list = StarterDirectory.Conferences;
     private DateTimeOffset checkAfter;
 
     /// <summary>Never fails: without an answer it is the last list that was read.</summary>
     internal async Task<IReadOnlyDictionary<string, Conference[]>> CurrentAsync(CancellationToken ct)
     {
-        var now = clock.GetUtcNow();
-        if (!options.Value.Refresh || now < checkAfter) return list;
-        checkAfter = now.AddDays(1);
+        if (!options.Value.Refresh) return list;
+        await turn.WaitAsync(ct);
+        try
+        {
+            var now = clock.GetUtcNow();
+            if (now >= checkAfter)
+            {
+                checkAfter = now.AddDays(1);
+                await DownloadAsync(now, ct);
+            }
+            return list;
+        }
+        finally { turn.Release(); }
+    }
+
+    private async Task DownloadAsync(DateTimeOffset now, CancellationToken ct)
+    {
         try
         {
             var found = new Dictionary<string, Conference[]>();
@@ -37,8 +53,9 @@ public sealed class ConferenceList(OutboundHttp http, IOptions<DirectoryOptions>
         {
             log.LogWarning("The list of conferences couldn't be read ({Failure}). The last one stays", e.GetType().Name);
         }
-        return list;
     }
+
+    public void Dispose() => turn.Dispose();
 
     private async Task<Conference[]> ReadAsync(string topic, int year, CancellationToken ct)
     {

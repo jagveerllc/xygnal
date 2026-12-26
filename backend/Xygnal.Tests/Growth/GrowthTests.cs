@@ -259,11 +259,12 @@ public sealed class GrowthTests
             db.WriteReceipts.Add(new() { WorkspaceId = workspace, UserId = workspace, Key = Guid.NewGuid(), Fingerprint = "", At = at });
             db.DeliveryEvents.Add(new() { WorkspaceId = workspace, ConnectionId = Guid.NewGuid(), MessageId = days.ToString(), At = at });
             db.AiRequests.Add(new() { WorkspaceId = workspace, At = at });
+            db.PostJudgementDays.Add(new() { WorkspaceId = workspace, Day = DateOnly.FromDateTime(at.UtcDateTime), Count = 1 });
         }
         await db.SaveChangesAsync(Ct);
         await GrowthRetention.PruneAsync(db, now, new(), Ct);
         Assert.Equal((1, 2), (await db.WriteReceipts.CountAsync(Ct), await db.DeliveryEvents.CountAsync(Ct)));
-        Assert.Equal(1, await db.AiRequests.CountAsync(Ct));
+        Assert.Equal((1, 1), (await db.AiRequests.CountAsync(Ct), await db.PostJudgementDays.CountAsync(Ct)));
     }
 
     private static Task<EventReceipt> Send(XygnalHandlers app, IssuedKey key, object payload, int delta = 0)

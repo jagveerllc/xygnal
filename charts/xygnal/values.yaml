@@ -93,14 +93,14 @@ config:
   # ASPNETCORE_ENVIRONMENT.
   environment: Production
 
-  # Web research and drafts ask an AI model, with gemini or vertex (docs/research.md).
+  # Drafts and matching posts ask an AI model. So does web research, with gemini or vertex (docs/research.md).
   ai:
     # none (all of that is off) | gemini | vertex (as the pods' own Google identity) | openai (or any server that speaks its
     # Chat Completions) | anthropic
     provider: none
     # model, thinkingLevel, baseUrl, projectId, location and models, the ones people may choose besides: docs/shared-settings.md
-    # Limits and prices of your own, required with a provider: dailyRequests, maxTokens, queriesPerRequest,
-    # tokenPricePerMillionUsd, queryPriceUsd and providerLimitsVerified, once the project has a quota.
+    # Limits and prices of your own, required with a provider: dailyRequests, tokenPricePerMillionUsd and
+    # providerLimitsVerified, once the project has a quota. gemini and vertex also need queriesPerRequest and queryPriceUsd.
     # The default model also picks the posts that fit each product, charged to the workspace. It sends the product's
     # name, audience and problem, and posts from feeds, pages and the directory, to the provider.
     matchPosts: false

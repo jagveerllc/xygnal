@@ -29,7 +29,7 @@ for all of it. These limits are Xygnal's own:
 | --- | --- | --- | --- |
 | `Ai:ProviderLimitsVerified` | `false` | `config.ai.providerLimitsVerified` | Set it to `true` once the project has a quota: one question can run several searches |
 | `Ai:DailyRequests` | | `config.ai.dailyRequests` | Questions and drafts a workspace may ask for in a day, 1 to 1,000 |
-| `Ai:QueriesPerRequest` | | `config.ai.queriesPerRequest` | Searches a question reserves, 1 to 100 |
+| `Ai:QueriesPerRequest` | | `config.ai.queriesPerRequest` | Searches a question reserves, 1 to 100. Only with `gemini` or `vertex`, like `QueryPriceUsd` |
 | `Ai:MatchPosts` | `false` | `config.ai.matchPosts` | The default model also picks the posts that fit each product |
 | `Ai:DailyPosts` | `1000` | `config.ai.dailyPosts` | Posts a workspace may have judged in a day, 1 to 100,000 |
 | `Ai:MaxTokens` | `4096` | `config.ai.maxTokens` | Token units a question reserves, 4,096 to 32,768 |

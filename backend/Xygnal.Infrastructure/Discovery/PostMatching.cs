@@ -44,17 +44,18 @@ public sealed class PostMatching(XygnalDbContext db, Ingestion ingestion, IPostJ
     private async Task MatchAsync(Product product, CancellationToken ct)
     {
         var payer = await PayerAsync(product, ct);
+        var model = models.Default;
+        var most = model.Reserve(InputAllowance, PostJudge.OutputAllowance);
+        Decision[] earlier = [.. await DecisionsAsync(product, "qualified", ct), .. await DecisionsAsync(product, "dismissed", ct)];
+        // Before any post is taken: what is refused before the model is asked doesn't count toward the day.
+        // Leaving this method charges what was used, or nothing without an answer that can be read.
+        await using var hold = await meter.ReserveAsync(payer.ExternalId, payer.Subject, "ai_tokens", most, $"matching-{Guid.NewGuid():N}", ct);
         var batch = await TakeAsync(product, ct);
         if (batch.Length == 0) return;
         Judgement answer;
         try
         {
-            var model = models.Default;
-            var most = model.Reserve(InputAllowance, PostJudge.OutputAllowance);
-            // Leaving this block charges what was used, or nothing without an answer that can be read.
-            await using var hold = await meter.ReserveAsync(payer.ExternalId, payer.Subject, "ai_tokens", most, $"matching-{Guid.NewGuid():N}", ct);
-            answer = await judge.JudgeAsync(product, [.. await DecisionsAsync(product, "qualified", ct), .. await DecisionsAsync(product, "dismissed", ct)],
-                [.. batch.Select(o => new Post(o.Title, SubscriptionParser.Cut(o.Text, TextLength)))], model, ct);
+            answer = await judge.JudgeAsync(product, earlier, [.. batch.Select(o => new Post(o.Title, SubscriptionParser.Cut(o.Text, TextLength)))], model, ct);
             if (answer.Leads != null) hold.Use(Math.Min(model.Weigh(answer.Usage) ?? most, most));
         }
         catch
