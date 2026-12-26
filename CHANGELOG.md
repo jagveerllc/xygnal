@@ -3,7 +3,7 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
-## Unreleased
+## 0.20.1 (2026-12-27)
 
 - **AI matching no longer uses up the day's posts while the workspace has no usage left.** Posts count toward `Ai:DailyPosts` only once the
   model is asked about them.
@@ -22,7 +22,7 @@ section here is its release notes.
   - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or HTTPRoute,
     only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
   - `frontend.csp.imgSrc` in the chart lists other sites whose pictures the app may show.
-  - `backend.tmpSizeLimit` and `worker.tmpSizeLimit` in the chart limits what `/tmp` holds, 1 GiB unless you change it.
+  - `backend.tmpSizeLimit` and `worker.tmpSizeLimit` in the chart limit what `/tmp` holds, 1 GiB unless you change it.
   - The settings page says what a chart makes up by itself, and what that means for Argo CD.
 
 ## 0.20.0 (2026-12-26)
