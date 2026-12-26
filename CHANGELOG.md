@@ -16,6 +16,14 @@ section here is its release notes.
   - The file of a workspace's export can be read by the app's own user only while it is being written.
   - Contacts that are past `Growth:ContactRetentionDays` are erased one by one, so that one that somebody is changing doesn't hold up the others.
     The daily counts of matched posts go after 30 days.
+  - The web server's log has no queries and no referrers any more, and nothing at all of calendar, unsubscribe and media links. `/health/`
+    isn't public: probes and monitors ask the API's own port.
+  - Compose publishes PostgreSQL on this computer only, also when `BIND_ADDRESS` opens the app to others.
+  - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or HTTPRoute,
+    only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
+  - `frontend.csp.imgSrc` in the chart lists other sites whose pictures the app may show.
+  - `backend.tmpSizeLimit` and `worker.tmpSizeLimit` in the chart limits what `/tmp` holds, 1 GiB unless you change it.
+  - The settings page says what a chart makes up by itself, and what that means for Argo CD.
 
 ## 0.20.0 (2026-12-26)
 
