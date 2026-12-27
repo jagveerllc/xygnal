@@ -125,7 +125,8 @@ steps:
         stack() {
           docker compose up --no-build --wait --wait-timeout 300
           cb_install jq
-          cb_host_run "$${CB_DOCKER_IMAGE}" scripts/compose-smoke.sh http://localhost:18080
+          cb_host_run "$${CB_DOCKER_IMAGE}" "COMPOSE_PROJECT_NAME=$${COMPOSE_PROJECT_NAME} COMPOSE_FILE=$${COMPOSE_FILE}" \
+            scripts/compose-smoke.sh http://localhost:18080
           cb_host_run "$${CB_PLAYWRIGHT_IMAGE}" 'cd test/e2e && npm ci --no-audit --no-fund && npm run lint && npm run typecheck &&
             APP=http://localhost:18080 ACCOUNTS=http://localhost:18081 npm test'
         }

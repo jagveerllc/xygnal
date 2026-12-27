@@ -79,19 +79,12 @@ server {
     location ^~ /api/ {
         client_max_body_size 12m;
         include /etc/nginx/snippets/api-proxy.conf;
-    }
-    # Whoever has one of these addresses needs no account: a calendar, an unsubscribe link, a picture for another service.
-    location ^~ /api/calendar/ {
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
-    }
-    location ^~ /api/unsubscribe/ {
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
-    }
-    location ^~ /api/delivery/media/ {
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
+        # Whoever has one of these addresses needs no account: a calendar, an unsubscribe link, a picture for another
+        # service. The API reads them in any case, so they are matched in any case.
+        location ~* ^/api/(?:calendar|unsubscribe|delivery/media)/ {
+            include /etc/nginx/snippets/secret-path.conf;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
     }
     # The MCP server and its OAuth protected-resource metadata (RFC 9728), both
     # in the backend (docs/agents.md). Answers pass through unbuffered

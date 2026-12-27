@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Smoke test of a running compose stack: health, /api/config, the web app's index and a large bearer token through
-# nginx and Kestrel. Needs curl and jq. CI runs it (cloudbuild/ci.yaml) against the stack it starts; the signed-in
-# checks are in test/e2e.
+# Smoke test of a running compose stack: health, /api/config, the web app's index, a large bearer token through nginx and
+# Kestrel, and what the logs leave out. Needs curl, jq and Docker. CI runs it (cloudbuild/ci.yaml) against the stack it
+# starts; the signed-in checks are in test/e2e.
 #
-#   docker compose -f compose.yaml -f test/e2e/compose.e2e.yaml up --build --wait
+#   export COMPOSE_FILE=compose.yaml:test/e2e/compose.e2e.yaml
+#   docker compose up --build --wait
 #   scripts/compose-smoke.sh [http://localhost:8080]
 set -euo pipefail
 
@@ -42,3 +43,18 @@ if [[ $status != 401 ]]; then
   exit 1
 fi
 echo "ok    a 15 KB invalid bearer token reaches authentication and is refused"
+
+# Whoever reads the logs must not get what opens a calendar, an unsubscribe link or a picture. The API reads a path in any
+# case, so every spelling counts.
+secret="smoke-$$-$RANDOM$RANDOM"
+for path in api/calendar api/Calendar api/unsubscribe api/UNSUBSCRIBE api/delivery/media api/Delivery/Media; do
+  curl -sS -o /dev/null "$base/$path/$secret"
+done
+curl -sS -o /dev/null "$base/api/config?code=$secret"
+docker compose logs --no-color --no-log-prefix >"$work/logs"
+grep -q 'GET /api/config?\.\.\. ' "$work/logs" || { echo "FAIL  the web server's log has no line for /api/config" >&2; exit 1; }
+if grep "$secret" "$work/logs" >&2; then
+  echo "FAIL  a log has what a secret address ends with" >&2
+  exit 1
+fi
+echo "ok    no log has a secret address, however it is spelled"
