@@ -11,6 +11,8 @@ section here is its release notes.
 - **Reports leave out the titles and links of matches from sources for internal use only**, on the page, in print and in the CSV file, as emails,
   calendars and exports already did. The row still leads to the action.
 - **Fill in from the website** says that it can't read a page that is empty until its scripts run. Before, it failed.
+- The form for reporting a bug can be sent and closed with the keyboard, and settings go on being saved after one time that didn't work.
+- When the AI model's own rules stop an answer, it isn't asked a second time.
 - For self-hosters: a delivery report from Resend waits for other changes in its workspace, so an unsubscribe at the same moment no longer makes
   one of the two fail. The migration only removes a foreign key.
 
