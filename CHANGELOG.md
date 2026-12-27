@@ -3,6 +3,11 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.20.3 (2026-12-27)
+
+- **Connecting Gemini starts on its new page**, Customize → Connectors. The Connect page and the guide have the steps, and the
+  button opens that page.
+
 ## 0.20.2 (2026-12-27)
 
 - A source that takes too long to read, or stops the worker each time, now waits longer after each try, as after any other failure. Before, it

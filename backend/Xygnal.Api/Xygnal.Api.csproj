@@ -24,6 +24,6 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.1]" />
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.2]" />
   </ItemGroup>
 </Project>

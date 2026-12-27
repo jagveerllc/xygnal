@@ -10,14 +10,14 @@
       },
       "Jagveer.Platform.Runtime": {
         "type": "Direct",
-        "requested": "[0.1.1, 0.1.1]",
-        "resolved": "0.1.1",
-        "contentHash": "wam0PkUaGJjuXB8jc1uWHGS8E/Nyo19DFX80Fi9EsPFittE7kNFDbDDzn4432X9reGYPAPapk760Hn3AVHE/Tg==",
+        "requested": "[0.1.2, 0.1.2]",
+        "resolved": "0.1.2",
+        "contentHash": "gsqOjMrZ1HTCYfqCKbNzhNj+19kNaafZYO9B2s+z0AkdcPzDoz5otntGRKgjBUrmJ0vFlDc47zF1biTyGjFGkA==",
         "dependencies": {
-          "AWSSDK.S3": "4.1.100",
+          "AWSSDK.S3": "4.1.100.2",
           "FluentValidation.DependencyInjectionExtensions": "11.12.0",
           "Google.Cloud.Storage.V1": "4.16.0",
-          "Jagveer.Platform.Accounts.Client": "0.1.1",
+          "Jagveer.Platform.Accounts.Client": "0.1.2",
           "MediatR": "12.5.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
           "Microsoft.Bcl.Cryptography": "10.0.16",
@@ -62,8 +62,8 @@
       },
       "AWSSDK.Core": {
         "type": "Transitive",
-        "resolved": "4.1.100",
-        "contentHash": "wxD2Nvym47/wPcUzMRljyO/N27sJmNU7zJnxRMdFbNLboP8yxbFscFS2J97gabsQNSSHT1Hp8TAT1dCZfF1Syw==",
+        "resolved": "4.1.100.2",
+        "contentHash": "RFr59X/zFZuhAVDdUOY3O/WKTobh0DYDGwm4XTQojYEMbXKkkdAfIWBXYC60TIRsFJp7GS1cLKErPpRwB/86SQ==",
         "dependencies": {
           "AWSSDK.Extensions.Numerics": "[4.1.100, 5.0.0)",
           "System.IO.Hashing": "11.0.0"
@@ -76,10 +76,10 @@
       },
       "AWSSDK.S3": {
         "type": "Transitive",
-        "resolved": "4.1.100",
-        "contentHash": "ZkZ/mOeBGMn4WYURSEjTQ2Hit4tKP6rWgNA0mqqt+CImdJbEfOTSLHlCboGtXPc6xDJPqNKwNL82TE8kVTo/VQ==",
+        "resolved": "4.1.100.2",
+        "contentHash": "taRPmS9MAKsL7mbwaeWDq/VHVcSQOUEqC7G7FgztEJP0Ihfc9DTGFUXfRmlYZRo8e1Wo53U0y/KR8WoTR4RLpQ==",
         "dependencies": {
-          "AWSSDK.Core": "[4.1.100, 5.0.0)"
+          "AWSSDK.Core": "[4.1.100.2, 5.0.0)"
         }
       },
       "FluentValidation.DependencyInjectionExtensions": {
@@ -156,16 +156,16 @@
       },
       "Jagveer.Platform.Accounts.Client": {
         "type": "Transitive",
-        "resolved": "0.1.1",
-        "contentHash": "kIz+Bq0avRCyYKryxRhsD2G6/ejtEp5ZlVJxnu/8GRt0Prfim2r6LhtxRMP3BDmZdDXOqIAjHPExzs7w6Jth3A==",
+        "resolved": "0.1.2",
+        "contentHash": "4i74GYEZfOG/RYMBgISVQcyPpQ+wqXY4HgmZFmxU+XRZI0CUgSnpvulvKPOrJbD4zjCyY9dXZ22QbxVv80UHuQ==",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "0.1.1"
+          "Jagveer.Platform.Contracts": "0.1.2"
         }
       },
       "Jagveer.Platform.Contracts": {
         "type": "Transitive",
-        "resolved": "0.1.1",
-        "contentHash": "5SdeDhFkF3oQfoGG0BdSH9v1av1SHWdQnMC8JhRqu5nil33qmWjZ7pRQ2v2/0KK/lmf33mHpVTSCs7KQQhhfQA=="
+        "resolved": "0.1.2",
+        "contentHash": "1sl4YzE8fRnYVFeEfKJcbwBm72JBTfjKgi+SDkvrz+q+KFnSpj4gjcSixIV5psWmEn9P/UJ2dU7qGbdYEptDfA=="
       },
       "MediatR.Contracts": {
         "type": "Transitive",
@@ -388,7 +388,7 @@
       "xygnal.domain": {
         "type": "Project",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "[0.1.1, 0.1.1]"
+          "Jagveer.Platform.Contracts": "[0.1.2, 0.1.2]"
         }
       }
     }
