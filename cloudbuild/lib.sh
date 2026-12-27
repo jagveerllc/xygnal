@@ -85,17 +85,17 @@ cb_install() {
   done
 }
 
-# Puts this step's docker CLI and its compose plugin where cb_host_run's containers, and steps on other images, find them:
-# $CB_DIR/bin and DOCKER_CONFIG=$CB_DIR/docker.
+# Puts this step's docker CLI and its plugins for builds and Compose where cb_host_run's containers, and steps on other images,
+# find them: $CB_DIR/bin and DOCKER_CONFIG=$CB_DIR/docker.
 cb_share_docker_cli() {
-  local plugin from to part
+  local plugins from to part
   [[ ! -x "$CB_DIR/bin/docker" ]] || return 0
-  plugin=$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}' 2>/dev/null) || plugin=""
+  plugins=$(docker info --format '{{range .ClientInfo.Plugins}}{{if or (eq .Name "buildx") (eq .Name "compose")}}{{println .Path}}{{end}}{{end}}' 2>/dev/null) || plugins=""
   mkdir -p "$CB_DIR/docker/cli-plugins"
-  for from in "$plugin" "$(command -v docker)"; do
-    [[ -n "$from" ]] || continue
+  # The CLI last: a step that finds it finds its plugins too.
+  for from in $plugins "$(command -v docker)"; do
     to="$CB_DIR/bin/docker"
-    if [[ "$from" == "$plugin" ]]; then to="$CB_DIR/docker/cli-plugins/docker-compose"; fi
+    if [[ "$from" == */docker-* ]]; then to="$CB_DIR/docker/cli-plugins/${from##*/}"; fi
     # A name of its own: every step is process 1 of its container, and two can be here at once.
     part=$(mktemp "$to.XXXXXXXX") && cp "$from" "$part" && chmod 755 "$part" && mv -f "$part" "$to" || return 1
   done

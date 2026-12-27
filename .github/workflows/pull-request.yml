@@ -37,8 +37,11 @@ jobs:
       - name: Use .NET 10
         run: |
           echo '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
+      # The versions of the lock files, and none with a known serious hole, as on Cloud Build.
+      - name: Restore
+        run: dotnet restore --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
       - name: Build
-        run: dotnet build --configuration Release
+        run: dotnet build --configuration Release --no-restore
       - name: No missing migration
         run: scripts/check-migrations.sh --configuration Release --no-build
       - name: Test
@@ -55,6 +58,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The version of the images. Nothing is taken from a cache.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
       # Arxtic's document schema and Chaox's player.
       - name: The repository's own packages for the web app
         working-directory: .
