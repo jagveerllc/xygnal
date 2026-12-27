@@ -40,8 +40,10 @@ repository, with the versions of the images and of the .NET libraries. Change th
 ## CI and releases
 
 Google Cloud Build runs `cloudbuild/ci.yaml` (every check above and the images) and `cloudbuild/publish.yaml`
-(`sha-<commit>` images) on each push to `main`. There are no pull-request builds. The triggers pass the registry, the
-reports bucket and the source connection; the configs never name them. To try the checks in a project of your own:
+(`sha-<commit>` images) on each push to `main`. The triggers pass the registry, the reports bucket and the
+source connection; the configs never name them. A pull request runs the tests of the server and the web app on GitHub
+([`pull-request.yml`](.github/workflows/pull-request.yml)), without any secret: run the other checks that your change
+touches before you ask for a review. To try the checks in a project of your own:
 
 ```bash
 gcloud builds submit --config=cloudbuild/ci.yaml --substitutions="_TEST_COMMIT=$(git rev-parse HEAD)" .

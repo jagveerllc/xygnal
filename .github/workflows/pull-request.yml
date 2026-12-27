@@ -1,0 +1,71 @@
+# Tests a pull request, from anyone, on GitHub's machines. What runs is code that nobody has read yet, so this job can read
+# the repository and nothing else: no secret, no cloud, no shared cache. Never give it more, and never use
+# `pull_request_target`. The other checks and every image are built on Cloud Build, which a pull request can't start.
+name: pull request
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull request ${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    # GitHub's machines are free for public repositories only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: PostgreSQL
+        run: |
+          docker run -d --name postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=xygnal -e POSTGRES_PASSWORD=xygnal \
+            mirror.gcr.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
+            -c max_connections=300
+          timeout 60 bash -c 'until docker exec postgres pg_isready -q -h 127.0.0.1; do sleep 1; done'
+          app=xygnal
+          echo "${app^^}_TEST_POSTGRES=Host=localhost;Port=5432;Database=$app;Username=$app;Password=$app" >> "$GITHUB_ENV"
+      # The machine has several versions, and the newest is not the one of the images.
+      - name: Use .NET 10
+        run: |
+          echo '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
+      - name: Build
+        run: dotnet build --configuration Release
+      - name: No missing migration
+        run: scripts/check-migrations.sh --configuration Release --no-build
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+  web:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: spa/xygnal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Arxtic's document schema and Chaox's player.
+      - name: The repository's own packages for the web app
+        working-directory: .
+        run: |
+          for package in packages/doc-core player; do
+            [ ! -d "$package" ] || (cd "$package" && npm ci --no-audit --no-fund && npm test && npm run build)
+          done
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run i18n:check --if-present
+      - run: npm test -- --watch=false
+      - run: npm run build
