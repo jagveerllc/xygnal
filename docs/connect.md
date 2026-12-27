@@ -21,7 +21,7 @@ command to copy. The address is the app's own, followed by `/mcp`. The examples 
 | --- | --- |
 | **ChatGPT** | In [Plugins](https://chatgpt.com/plugins), choose **+**, then **Add custom MCP server**. Enter a name, paste the address and choose **OAuth**. Read the warning and choose **Create as a plugin** |
 | **Claude** | In [Customize → Connectors](https://claude.ai/customize/connectors), choose **+ Add**, then **Add custom connector**. Paste the address, choose **OAuth** with automatic registration (DCR), and connect. In an organization, an owner may have to add it first |
-| **Gemini** | On [the web](https://gemini.google.com/), open **Settings → Connected Apps** and choose **Add a custom app**. Paste the address and choose **Next**. Google offers this in English, to adults in the US with a personal account |
+| **Gemini** | On a computer, in [Customize → Connectors](https://gemini.google.com/customize/connectors), choose **+ Custom**. Paste the address, choose **Next**, read the warning and choose **Connect**. If Gemini asks again after you sign in, choose **Connect** once more. Google offers this in English, to adults in the US with a personal account and **History** turned on |
 | **Codex** | Run the first command below. If no browser opens, run `codex mcp login xygnal` |
 | **Claude Code** | Run the second command below, then open Claude Code and enter `/mcp` to sign in |
 
@@ -65,6 +65,7 @@ account**, on the page with the steps, leads there.
 | --- | --- |
 | It asks you to sign in again after a few minutes | Connect it again, with **Stay connected for up to 30 days** |
 | It worked for weeks and then stopped | Connect it again. Every connection ends after 30 days |
+| Gemini has no **+ Custom** | Look for **Add a custom app** in Gemini's **Settings → Connected Apps**. If that is missing too, Google doesn't offer it for your account yet |
 | Accounts says that no workspace is available | Your role or plan doesn't allow assistants here. Try another workspace, or ask an owner of the Team |
 | It says that something needs a permission (403 `insufficient-scope`) | Connect it again and select that permission |
 | It says to open the app (403 `connection-needs-sign-in`) | Your role or plan changed in Accounts and the app doesn't know yet. Open the app once. The same connection then works |
