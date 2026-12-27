@@ -24,6 +24,7 @@ section here is its release notes.
   - `frontend.csp.imgSrc` in the chart lists other sites whose pictures the app may show.
   - `backend.tmpSizeLimit` and `worker.tmpSizeLimit` in the chart limit what `/tmp` holds, 1 GiB unless you change it.
   - The settings page says what a chart makes up by itself, and what that means for Argo CD.
+  - Only a token that says it is an access token signs anyone in (`typ` is `Bearer` or `at+jwt`), as Keycloak's do.
 
 ## 0.20.0 (2026-12-26)
 
