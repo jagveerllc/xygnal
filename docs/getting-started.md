@@ -80,6 +80,6 @@ page shows when the last post failed and why. Your own server gets [signed JSON]
 ## Delete a product
 
 Admins and owners can delete a product under **Settings → Products**. Type its name to confirm. Its sources, matches, actions,
-campaigns, contacts and opt-outs go with it, queued messages are canceled, and none of it can be restored. If you
-plan to contact the same people for another product, note who opted out first. Messages already sent this month still
-count toward the plan.
+campaigns and contacts go with it, queued messages are canceled, and none of it can be restored. Opt-outs stay, without
+the address, so nobody who said no gets an email for another product. Messages already sent this month still count
+toward the plan.

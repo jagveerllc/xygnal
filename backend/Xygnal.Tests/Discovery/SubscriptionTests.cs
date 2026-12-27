@@ -40,6 +40,16 @@ public sealed class SubscriptionTests
         Assert.Equal((HttpStatusCode.OK, Feed, "\"test\""), (moved.Status, moved.Body, moved.ETag));
     }
 
+    /// <summary>What a draft of the product's profile is made from. Whoever asks for one gets a sentence, not a failure.</summary>
+    [Fact]
+    public async Task APageWithoutTextIsNotRead()
+    {
+        foreach (var body in new[] { "", "<script>start()</script>" })
+            Assert.Null(await Client(_ => Ok(body)).ReadAsync("https://example.org/", default));
+        Assert.Null(await Client(_ => new(HttpStatusCode.NotFound)).ReadAsync("https://example.org/", default));
+        Assert.Equal("Get paid", (await Client(_ => Ok("<h1>Get paid</h1>")).ReadAsync("https://example.org/", default))!.Text);
+    }
+
     [Fact]
     public void ParsePreventsExternalEntitiesQuarantinesBadRowsAndStripsMarkup()
     {

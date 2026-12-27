@@ -19,9 +19,10 @@ public sealed class ReportTests
         var now = DateTimeOffset.UtcNow;
         var (tool, game) = (new Product { WorkspaceId = actor.WorkspaceId, Name = "=Tool" }, new Product { WorkspaceId = actor.WorkspaceId, Name = "Game" });
         var sample = new Product { WorkspaceId = actor.WorkspaceId, Name = "Sample", IsSample = true };
-        var letter = new Opportunity { WorkspaceId = actor.WorkspaceId, ProductId = tool.Id, Key = "a", Title = "A letter", Kind = "newsletter" };
-        var post = new Opportunity { WorkspaceId = actor.WorkspaceId, ProductId = tool.Id, Key = "b", Title = "A question" };
-        db.AddRange(tool, game, sample, letter, post);
+        var letter = new Opportunity { WorkspaceId = actor.WorkspaceId, ProductId = tool.Id, Key = "a", Title = "A letter", Kind = "newsletter", AllowExport = true };
+        var post = new Opportunity { WorkspaceId = actor.WorkspaceId, ProductId = tool.Id, Key = "b", Title = "A question", AllowExport = true };
+        var secret = new Opportunity { WorkspaceId = actor.WorkspaceId, ProductId = tool.Id, Key = "c", Title = "A private list" };
+        db.AddRange(tool, game, sample, letter, post, secret);
         await db.SaveChangesAsync(Ct);
         using var app = new XygnalHandlers(db);
 
@@ -41,6 +42,7 @@ public sealed class ReportTests
         await RecordAsync(pitch.Id, "sale", 1, cents: 1250);
         await RecordAsync(pitch.Id, "signup", 9, at: now.AddDays(-60));
         await DoneAsync(new(tool.Id, "Answer it", OpportunityId: post.Id));
+        var quiet = await DoneAsync(new(tool.Id, "Answer the private list", Destination: "https://private.example.org/list", OpportunityId: secret.Id));
         await DoneAsync(new(game.Id, "Print flyers"));
         await DoneAsync(new(sample.Id, "Try it"));
         await app.Send(new SaveActionCommand(actor, null, new(tool.Id, "Still open")));
@@ -59,12 +61,16 @@ public sealed class ReportTests
         await RecordAsync(earlier.Id, "accepted", 1);
 
         var report = await app.Send(new GetReportQuery(actor, null, null, now.AddMinutes(1)));
-        Assert.Equal(["Answer it", "Give a talk", "Message to a contact", "Pitch it", "Print flyers"], report.Rows.Select(r => r.Title).Order());
+        Assert.Equal(["An action for a match from a source for internal use", "Answer it", "Give a talk", "Message to a contact", "Pitch it", "Print flyers"], report.Rows.Select(r => r.Title).Order());
         var row = report.Rows.Single(r => r.Title == "Pitch it");
         Assert.Equal(("newsletter", 45L, 1250L, "https://example.org/pitch"), (row.Kind, row.Minutes, row.SalesCents, row.Url));
         Assert.Equal(["reply 2", "sale 1"], row.Results.Select(r => $"{r.Kind} {r.Count}"));
         Assert.Equal("post", report.Rows.Single(r => r.Title == "Answer it").Kind);
         Assert.Null(report.Rows.Single(r => r.Title == "Print flyers").Kind);
+        // What a source for internal use only said isn't in what people pass on. They can still open the action.
+        var hidden = report.Rows.Single(r => r.ActionId == quiet.Id);
+        Assert.Equal(("An action for a match from a source for internal use", null), (hidden.Title, hidden.Url));
+        Assert.DoesNotContain("private", ReportFile.Write(report));
         var talk = report.Rows.Single(r => r.Title == "Give a talk");
         Assert.Equal((null, 0L), (talk.DoneAt, talk.Minutes));
         Assert.Equal((game.Id, 900L), (Assert.Single(report.Verified).ProductId, report.Verified[0].SalesCents));

@@ -3,6 +3,17 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.21.0 (2026-12-27)
+
+- **An opt-out counts for every product of a workspace, and stays when its product is deleted.** Before, somebody who unsubscribed from one
+  product's emails, or whose address bounced or complained, could still be written to for another product, and deleting a product forgot who
+  had opted out of it. A fresh permission still needs somebody to record it on the contact. After a bounce or a complaint nothing does.
+- **Reports leave out the titles and links of matches from sources for internal use only**, on the page, in print and in the CSV file, as emails,
+  calendars and exports already did. The row still leads to the action.
+- **Fill in from the website** says that it can't read a page that is empty until its scripts run. Before, it failed.
+- For self-hosters: a delivery report from Resend waits for other changes in its workspace, so an unsubscribe at the same moment no longer makes
+  one of the two fail. The migration only removes a foreign key.
+
 ## 0.20.3 (2026-12-27)
 
 - **Connecting Gemini starts on its new page**, Customize → Connectors. The Connect page and the guide have the steps, and the

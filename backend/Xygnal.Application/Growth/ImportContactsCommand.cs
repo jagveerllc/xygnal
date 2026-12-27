@@ -46,14 +46,13 @@ public sealed class ImportContactsCommandHandler(IXygnalDbContext db, IDataProte
         await using var transaction = await CreateContactCommandHandler.BeginAsync(db, actor, input.ProductId, ct);
         var known = (await db.Contacts.Where(c => c.WorkspaceId == actor.WorkspaceId && c.ProductId == input.ProductId &&
             keys.Contains(c.AddressKey)).Select(c => c.AddressKey).ToListAsync(ct)).ToHashSet();
-        var optedOut = (await db.EmailSuppressions.Where(s => s.WorkspaceId == actor.WorkspaceId && s.ProductId == input.ProductId &&
-            keys.Contains(s.AddressKey)).Select(s => s.AddressKey).ToListAsync(ct)).ToHashSet();
+        var optedOut = await ContactConsent.OptOutsAsync(db, actor.WorkspaceId, rows.Select(r => r.Contact.Email), ct);
         var fresh = new List<ContactRequest>();
         var duplicates = 0;
         foreach (var (number, key, row) in rows)
         {
             if (!known.Add(key)) duplicates++;
-            else if (row.Consent && optedOut.Contains(key))
+            else if (row.Consent && optedOut.Contains(row.Email))
                 errors.Add(new(number, "This person opted out of emails. Import them without a permission."));
             else fresh.Add(row);
         }

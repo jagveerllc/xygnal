@@ -2019,13 +2019,6 @@ namespace Xygnal.Infrastructure.Migrations
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("Xygnal.Domain.Product", null)
-                        .WithMany()
-                        .HasForeignKey("WorkspaceId", "ProductId")
-                        .HasPrincipalKey("WorkspaceId", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Xygnal.Domain.Growth.EventKey", b =>

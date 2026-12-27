@@ -35,7 +35,7 @@ public sealed class Contact
     public string Purpose => "marketing-email";
     public int Revision { get; set; } = 1;
     [JsonIgnore] public string OptOutToken { get; set; } = RandomNumberGenerator.GetHexString(64);
-    // Never join consent or identity across products, even in the same workspace.
+    // Never join consent or identity across products, even in the same workspace. Only an opt-out counts for all of them.
     [JsonIgnore] public string AddressKey { get; set; } = "";
 }
 
@@ -51,7 +51,8 @@ public sealed class JourneyEntry
     public string Detail { get; set; } = "";
 }
 
-// Survives contact erasure. Never retain the address, name, message or consent evidence here.
+// Survives its contact and its product, until the workspace goes. Never retain the address, name, message or consent
+// evidence here.
 public sealed class EmailSuppression
 {
     public Guid WorkspaceId { get; set; }

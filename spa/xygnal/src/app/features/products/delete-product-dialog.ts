@@ -18,9 +18,9 @@ import { Portfolio, Product } from '@/portfolio';
       <form class="contents" (ngSubmit)="submit()">
         <div class="dialog-body space-y-4">
           <p class="text-fg-2">
-            This permanently deletes the product with its sources, opportunities, actions, campaigns
-            and results. Its contacts and their opt-outs go too. Messages waiting to be sent are
-            canceled. This can’t be undone.
+            This permanently deletes the product with its sources, opportunities, actions,
+            campaigns, results and contacts. Messages waiting to be sent are canceled. Who opted out
+            of emails stays opted out. This can’t be undone.
           </p>
           <label class="block"
             ><span class="label">Type {{ product().name }} to confirm</span>

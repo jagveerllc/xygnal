@@ -26,8 +26,8 @@ public sealed partial class XygnalDbContext
 
     partial void ConfigureGrowth(ModelBuilder model)
     {
-        foreach (var entity in new[] { typeof(Campaign), typeof(Contact), typeof(EmailSuppression),
-                     typeof(CampaignLink), typeof(ProductEvent), typeof(EventKey) })
+        foreach (var entity in new[] { typeof(Campaign), typeof(Contact), typeof(CampaignLink),
+                     typeof(ProductEvent), typeof(EventKey) })
         {
             model.Entity(entity).HasOne(typeof(Product)).WithMany()
                 .HasForeignKey("WorkspaceId", "ProductId").HasPrincipalKey("WorkspaceId", "Id")
@@ -43,6 +43,7 @@ public sealed partial class XygnalDbContext
         contact.Property(c => c.Revision).IsConcurrencyToken();
         contact.HasOne<Opportunity>().WithMany().HasForeignKey(c => new { c.WorkspaceId, c.ProductId, c.OpportunityId })
             .HasPrincipalKey(o => new { o.WorkspaceId, o.ProductId, o.Id }).OnDelete(DeleteBehavior.NoAction);
+        // Only the workspace takes an opt-out along. It counts after its product is deleted.
         model.Entity<EmailSuppression>().HasKey(c => new { c.WorkspaceId, c.ProductId, c.AddressKey });
         model.Entity<JourneyEntry>().HasOne<Contact>().WithMany()
             .HasForeignKey(c => new { c.WorkspaceId, c.ProductId, c.ContactId })

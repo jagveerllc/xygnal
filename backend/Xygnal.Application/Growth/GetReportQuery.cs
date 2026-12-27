@@ -24,6 +24,7 @@ public sealed class GetReportQueryHandler(IXygnalDbContext db, TimeProvider cloc
         var outcomes = db.ManualOutcomes.Where(o => o.WorkspaceId == workspace && ids.Contains(o.ProductId)
             && o.OccurredAt >= start && o.OccurredAt < end && o.ReplacedAt == null);
         var visible = ActionAccess.Visible(db, actor, now);
+        var internalMatches = ActionAccess.InternalMatches(db, workspace);
         var actions = await db.WorkItems.Where(w => w.WorkspaceId == workspace && ids.Contains(w.ProductId))
             .Select(w => new { Item = w, Done = WorkItem.Done.Contains(w.Status) && w.DoneAt >= start && w.DoneAt < end })
             .Where(x => x.Done || outcomes.Any(o => o.ActionId == x.Item.Id))
@@ -32,6 +33,7 @@ public sealed class GetReportQueryHandler(IXygnalDbContext db, TimeProvider cloc
             {
                 x.Item.Id, x.Item.ProductId, x.Item.Title, x.Item.Destination, x.Item.DoneAt, x.Item.Minutes, x.Done,
                 x.Item.OpportunityId, ForContact = x.Item.ContactId != null, Visible = visible.Any(v => v.Id == x.Item.Id),
+                IsInternal = x.Item.OpportunityId != null && internalMatches.Contains(x.Item.OpportunityId.Value),
                 Kind = db.Opportunities.Where(o => o.WorkspaceId == workspace && o.Id == x.Item.OpportunityId).Select(o => o.Kind).FirstOrDefault()
             })
             .Take(Most + 1).ToListAsync(ct);
@@ -53,10 +55,12 @@ public sealed class GetReportQueryHandler(IXygnalDbContext db, TimeProvider cloc
             [.. actions.Select(a =>
             {
                 var found = results[a.Id].ToArray();
-                // Who was written to is nobody else's business, and a report is made to be passed on.
-                var title = a.ForContact ? "Message to a contact" : a.Visible ? a.Title : "An action that isn’t shown anymore";
+                // A report is made to be passed on. Who was written to is nobody else's business, and what a source for
+                // internal use only said stays inside Xygnal: an action often has the title and the address of its match.
+                var title = a.ForContact ? "Message to a contact" : a.Visible ? ActionAccess.TitleOutside(a.Title, null, "", a.IsInternal)
+                    : "An action that isn’t shown anymore";
                 return new ReportRow(a.Visible ? a.Id : null, a.ProductId, products[a.ProductId],
-                    a.OpportunityId == null ? null : a.Kind ?? "post", title, a.Visible ? a.Destination : null,
+                    a.OpportunityId == null ? null : a.Kind ?? "post", title, a.Visible && !a.IsInternal ? a.Destination : null,
                     a.Done ? a.DoneAt : null, (a.Done ? a.Minutes : 0) + found.Sum(o => o.Minutes), found.Sum(o => o.Spend),
                     found.Sum(o => o.Sales), [.. found.OrderBy(o => o.Kind).Select(o => new ManualTotal(o.Kind, o.Count))]);
             })],

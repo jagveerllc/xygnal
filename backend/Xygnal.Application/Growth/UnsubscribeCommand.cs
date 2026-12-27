@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.DataProtection;
-using Xygnal.Domain.Growth;
 
 namespace Xygnal.Application.Growth;
 
@@ -20,13 +19,9 @@ public sealed class UnsubscribeCommandHandler(IXygnalDbContext db, IDataProtecti
             c.ProductId == target.ProductId && c.AddressKey == target.AddressKey, ct);
         if (contact != null)
             await ContactConsent.SuppressAsync(db, contact, null, "Recipient unsubscribed.", false, clock.GetUtcNow(), ct);
-        else if (await db.Products.AnyAsync(p => p.WorkspaceId == target.WorkspaceId && p.Id == target.ProductId, ct)
-            && !await db.EmailSuppressions.AnyAsync(s => s.WorkspaceId == target.WorkspaceId &&
-                s.ProductId == target.ProductId && s.AddressKey == target.AddressKey, ct))
-            db.EmailSuppressions.Add(new EmailSuppression
-            {
-                WorkspaceId = target.WorkspaceId, ProductId = target.ProductId, AddressKey = target.AddressKey
-            });
+        // The contact or its product may be gone by now.
+        else if (await db.Workspaces.AnyAsync(w => w.Id == target.WorkspaceId, ct))
+            await ContactConsent.KeepAsync(db, target.WorkspaceId, target.ProductId, target.AddressKey, false, ct);
 
         await db.SaveChangesAsync(ct);
         if (transaction != null) await transaction.CommitAsync(ct);

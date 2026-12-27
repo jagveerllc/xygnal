@@ -19,7 +19,8 @@ public sealed class SubscriptionClient(OutboundHttp http) : IPageReader
             var answer = await FetchAsync(new() { Kind = "page", Url = url }, ct);
             return answer.Status == HttpStatusCode.OK ? SubscriptionParser.ReadPage(answer.Body) : null;
         }
-        catch (OutboundException) { return null; }
+        // A page without any text is one that nothing can be read from: many are empty until their scripts run.
+        catch (Exception ex) when (ex is OutboundException or InvalidDataException) { return null; }
     }
 
     /// <exception cref="OutboundException">There is no answer, it is too long, or the address leads to another site.</exception>

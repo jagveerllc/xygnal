@@ -18,6 +18,7 @@ public sealed class ReceiveResendEventCommandHandler(IXygnalDbContext db, Channe
         var now = clock.GetUtcNow();
         if (g == null || channels.WebhookSecret(g) is not { } secret || !ResendSignature.IsValid(secret, now, messageId, timestamp, signature, body))
             throw new RuleException(401, "Invalid callback.");
+        await using var transaction = await db.BeginWorkspaceWriteAsync(g.WorkspaceId, ct);
         if (await db.DeliveryEvents.AnyAsync(e => e.WorkspaceId == g.WorkspaceId && e.ConnectionId == connectionId &&
             e.MessageId == messageId, ct)) return;
         JsonElement json;
@@ -63,5 +64,6 @@ public sealed class ReceiveResendEventCommandHandler(IXygnalDbContext db, Channe
             }
         }
         await db.SaveChangesAsync(ct);
+        if (transaction != null) await transaction.CommitAsync(ct);
     }
 }

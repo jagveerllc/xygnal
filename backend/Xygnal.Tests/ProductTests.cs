@@ -53,7 +53,7 @@ public sealed class ProductTests
     }
 
     [PostgresFact]
-    public async Task Deleting_a_product_takes_everything_under_it_and_nothing_else()
+    public async Task Deleting_a_product_takes_everything_under_it_but_its_opt_outs_and_nothing_else()
     {
         await using var pg = await TestDb.PostgresAsync();
         await using var db = pg.Open();
@@ -67,7 +67,9 @@ public sealed class ProductTests
         Assert.Equal(2 * kept, await CountAsync(db));
 
         await app.Send(new DeleteProductCommand(actor, product.Id, 2));
-        Assert.Equal(kept, await CountAsync(db));
+        // Who opted out of emails stays opted out, whatever is deleted.
+        Assert.Equal(kept + 1, await CountAsync(db));
+        Assert.Contains(await db.EmailSuppressions.ToListAsync(), s => s.ProductId == product.Id);
         Assert.Equal("Kept", (await db.Products.SingleAsync()).Name);
         // Only the message that was still waiting gives its place in the month back.
         Assert.Equal(2, (await db.MessageCounters.SingleAsync()).Count);

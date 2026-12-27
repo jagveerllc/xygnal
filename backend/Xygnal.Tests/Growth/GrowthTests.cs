@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Xygnal.Application.Actions;
 using Xygnal.Application.Growth;
+using Xygnal.Application.Products;
 using Xygnal.Domain.Actions;
 using Xygnal.Domain.Discovery;
 using Xygnal.Domain.Growth;
@@ -348,8 +349,8 @@ public sealed class GrowthTests
         await using var db = TestDb.Create();
         var actor = TestDb.Owner();
         var p = Product(actor);
-        var other = Product(actor);
-        db.Products.AddRange(p, other);
+        db.Workspaces.Add(new Workspace { Id = actor.WorkspaceId, ExternalId = "ws_team" });
+        db.Products.Add(p);
         await db.SaveChangesAsync(Ct);
         var keys = new EphemeralDataProtectionProvider();
         using var app = App(db, keys);
@@ -362,7 +363,6 @@ public sealed class GrowthTests
         await app.Send(new ChangeConsentCommand(actor, c.Id, new(c.Revision, true, "New address confirmed")));
         var second = c.OptOutToken;
         Assert.NotEqual(original, second);
-        var unaffected = await AddAsync(app, actor, input with { ProductId = other.Id });
 
         using (var stranger = new XygnalHandlers(db)) await stranger.Send(new UnsubscribeCommand(original));
         await app.Send(new UnsubscribeCommand(original[..^12]));
@@ -370,7 +370,6 @@ public sealed class GrowthTests
         using (var restarted = App(db, keys)) await restarted.Send(new UnsubscribeCommand(original));
         await app.Send(new UnsubscribeCommand(original));
         Assert.True(c.Consent);
-        Assert.True(unaffected.Consent);
         Assert.Equal(oldKey, Assert.Single(db.EmailSuppressions).AddressKey);
 
         await app.Send(new DeleteContactCommand(actor, c.Id, c.Revision));
@@ -382,7 +381,55 @@ public sealed class GrowthTests
         await app.Send(new ChangeConsentCommand(actor, recreated.Id, new(recreated.Revision, true, "Fresh permission")));
         await app.Send(new UnsubscribeCommand(original));
         Assert.False(recreated.Consent);
-        Assert.True(unaffected.Consent);
+    }
+
+    [PostgresFact]
+    public async Task An_opt_out_counts_for_every_product_and_outlives_its_own()
+    {
+        await using var pg = await TestDb.PostgresAsync();
+        await using var db = pg.Open();
+        var actor = TestDb.Owner();
+        var (first, second, third) = (Product(actor), Product(actor), Product(actor));
+        (second.Name, third.Name) = ("Tango", "Waltz");
+        db.Workspaces.Add(new Workspace { Id = actor.WorkspaceId, ExternalId = "ws_team" });
+        db.Products.AddRange(first, second);
+        await db.SaveChangesAsync(Ct);
+        using var app = App(db, new EphemeralDataProtectionProvider());
+        var input = new ContactRequest(first.Id, "Person", "person@example.org", "Form", Consent: true, Proof: "Checked");
+        var one = await AddAsync(app, actor, input);
+        var two = await AddAsync(app, actor, input with { ProductId = second.Id, Email = "Person@Example.org" });
+        var someoneElse = await AddAsync(app, actor, input with { ProductId = second.Id, Email = "else@example.org" });
+        db.WorkItems.Add(new WorkItem { WorkspaceId = actor.WorkspaceId, ProductId = second.Id, ContactId = two.Id, Status = "queued", Channel = "resend" });
+        await db.SaveChangesAsync(Ct);
+
+        await app.Send(new UnsubscribeCommand(one.OptOutToken));
+        Assert.Equal((false, false, true), (one.Consent, two.Consent, someoneElse.Consent));
+        Assert.Equal("canceled", (await db.WorkItems.SingleAsync(Ct)).Status);
+        var optOut = Assert.Single(await db.EmailSuppressions.ToListAsync(Ct));
+        Assert.Equal(first.Id, optOut.ProductId);
+
+        await app.Send(new DeleteProductCommand(actor, first.Id, first.Revision));
+        db.Products.Add(third);
+        await db.SaveChangesAsync(Ct);
+        input = input with { ProductId = third.Id };
+        Assert.Equal(409, await app.Refused(new CreateContactCommand(actor, input)));
+        db.ChangeTracker.Clear();
+        var file = await app.Send(new ImportContactsCommand(actor, new(third.Id, "name,email,source,permission\nPerson,PERSON@example.org,Form,Said yes")));
+        Assert.Equal((0, 2), (file.Created, Assert.Single(file.Errors).Row));
+
+        // A fresh yes that somebody records counts. After a complaint nothing does.
+        var again = await AddAsync(app, actor, input with { Consent = false, Proof = null });
+        await app.Send(new ChangeConsentCommand(actor, again.Id, new(again.Revision, true, "Asked for news at the fair")));
+        Assert.NotNull(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
+        Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, second.Id, two.Id, Ct));
+        await ContactConsent.SuppressAddressAsync(db, actor.WorkspaceId, second.Id, input.Email, DateTimeOffset.UtcNow, Ct);
+        await db.SaveChangesAsync(Ct);
+        Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
+        Assert.Equal(409, await app.Refused(new ChangeConsentCommand(actor, again.Id, new(again.Revision, true, "Said yes again"))));
+
+        // It goes with the workspace.
+        await db.Workspaces.ExecuteDeleteAsync(Ct);
+        Assert.Empty(await db.EmailSuppressions.AsNoTracking().ToListAsync(Ct));
     }
 
     [PostgresFact]
