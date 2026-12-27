@@ -11,7 +11,6 @@ include /etc/nginx/snippets/request-log.conf;
 # API_UPSTREAM reduced to scheme://host[:port]. Any path is dropped, because a
 # proxy_pass URL built from a variable replaces the request URI. Empty means
 # the /api/ proxy is disabled and those paths return 404.
-# Keep sensitive link and API paths out of the access logs.
 map "${API_UPSTREAM}" $xygnal_api_upstream {
     "~^(?<api_base>https?://[^/]+)" $api_base;
     default                      "";

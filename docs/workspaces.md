@@ -14,8 +14,8 @@ page. Changes reach Xygnal within minutes.
 
 | Role | Can |
 | --- | --- |
-| Viewer | Read products, sources, opportunities, actions and results |
-| Member | Also add and edit products, review opportunities, draft actions, record outcomes, ask research questions and create API keys |
+| Viewer | Read products, sources, opportunities, actions and results, and create API keys that only read |
+| Member | Also add and edit products, review opportunities, draft actions, record outcomes, ask research questions and create API keys that write |
 | Admin | Also manage sources, contacts, connected accounts, event keys and [the channel for news](getting-started.md#news-in-slack-or-teams), approve each message, delete products and revoke anyone's API key |
 | Owner | The same as an admin here. Owners manage the Team itself in Accounts |
 
@@ -75,7 +75,8 @@ stops you, the message links to the upgrade page.
 **Settings → Export** gives owners and admins a ZIP with everything the workspace holds: products, sources, matches with your
 decisions, actions with their text and pictures, campaigns, results and contacts. Each kind is a CSV file that opens in a
 spreadsheet, and `README.txt` says what is in which. Matches from sources that [only allow internal
-use](discovery.md#source-rights) come without their title, text and link. Connected accounts and keys aren't in it.
+use](discovery.md#source-rights) come without their title, text and link, and so do the reasons of their reviews and the text and
+pictures of their actions. Connected accounts and keys aren't in it.
 
 The file has your contacts in it, so protect it as personal data. API keys and assistants can't download it.
 

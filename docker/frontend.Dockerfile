@@ -14,7 +14,8 @@
 #                    backend.
 #   CSP_CONNECT_SRC  Extra sources for the Content-Security-Policy, separated
 #   CSP_FRAME_SRC    by spaces (for example the OIDC provider's origin in
-#   CSP_SCRIPT_SRC   CSP_CONNECT_SRC).
+#   CSP_IMG_SRC      CSP_CONNECT_SRC).
+#   CSP_SCRIPT_SRC
 
 # The SPA build output is platform independent, so build it natively.
 FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build

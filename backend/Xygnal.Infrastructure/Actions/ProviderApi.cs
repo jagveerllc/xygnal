@@ -38,8 +38,15 @@ public sealed class ProviderApi(IHttpClientFactory clients, IEnumerable<OAuthPro
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw new OAuthRefusedException($"{grant.Channel} answered 401.", ended: true);
         if (!response.IsSuccessStatusCode)
             throw new RuleException(409, "Provider access could not be verified. Check account permissions and retry.");
+        return await JsonAsync(response, ct) is { ValueKind: not JsonValueKind.Undefined } answer ? answer
+            : throw new RuleException(502, "This account could not be verified.");
+    }
+
+    /// <summary>The body, or an undefined element when it isn't JSON, such as a proxy's own page.</summary>
+    private static async Task<JsonElement> JsonAsync(HttpResponseMessage response, CancellationToken ct)
+    {
         try { return await response.Content.ReadFromJsonAsync<JsonElement>(ct); }
-        catch (JsonException) { throw new RuleException(502, "This account could not be verified."); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return default; }
     }
 
     public async Task<ProviderAccount> IdentityAsync(ChannelGrant g, string token, CancellationToken ct)
@@ -106,7 +113,7 @@ public sealed class ProviderApi(IHttpClientFactory clients, IEnumerable<OAuthPro
             { ["image_url"] = imageUrl, ["caption"] = w.Body, ["alt_text"] = w.AltText! };
         using var result = await Request(grant, token, $"/{grant.ProviderId}/media", ct, new FormUrlEncodedContent(data));
         if (!result.IsSuccessStatusCode ||
-            Field(await result.Content.ReadFromJsonAsync<JsonElement>(ct), "id") is not { Length: > 0 } container ||
+            Field(await JsonAsync(result, ct), "id") is not { Length: > 0 } container ||
             !container.All(char.IsAsciiDigit)) throw new RuleException(409, "Instagram declined this image.");
         for (var i = 0; i < 6; i++)
         {
@@ -122,9 +129,7 @@ public sealed class ProviderApi(IHttpClientFactory clients, IEnumerable<OAuthPro
     private static async Task<string> DeclinedAsync(HttpResponseMessage response, CancellationToken ct)
     {
         var declined = $"The provider declined this request ({(int)response.StatusCode}).";
-        JsonElement answer;
-        try { answer = await response.Content.ReadFromJsonAsync<JsonElement>(ct); }
-        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return declined; }
+        var answer = await JsonAsync(response, ct);
         var reason = Rules.Clean(Field(answer, "detail") ?? Field(answer, "title") ?? Field(answer, "message"));
         return reason is { Length: <= 300 } && !reason.Any(char.IsControl) ? $"{declined} {reason}" : declined;
     }
@@ -170,8 +175,9 @@ public sealed class ProviderApi(IHttpClientFactory clients, IEnumerable<OAuthPro
             id = ids.FirstOrDefault();
         else
         {
-            var data = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
-            id = g.Channel == Channel.X && data.TryGetProperty("data", out var post) ? Field(post, "id") : Field(data, "id");
+            var data = await JsonAsync(response, ct);
+            id = g.Channel == Channel.X && data.ValueKind == JsonValueKind.Object && data.TryGetProperty("data", out var post)
+                ? Field(post, "id") : Field(data, "id");
             if (g.Channel == Channel.Caxadia && !MatchesPublication(data, w, g, providerWorkspace)) return DeliveryReceipt.Uncertain;
             if (g.Channel is Channel.Caxadia or Channel.Resend)
             {

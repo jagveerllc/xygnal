@@ -38,6 +38,9 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
                 (s.LeaseUntil == null || s.LeaseUntil <= now))
             .OrderBy(s => s.NextRunAt).ThenBy(s => s.Id).FirstOrDefaultAsync(ct);
         if (source == null) return await ReevaluateAsync(now, ct);
+        // Whoever read it last never finished: the source took longer than its lease, or stopped the worker. That is a failure
+        // like any other, so one that always does it waits longer each time.
+        var unfinished = source.LeaseUntil != null;
         var lease = Guid.NewGuid();
         source.Lease = lease;
         source.LeaseUntil = now.AddMinutes(2);
@@ -54,7 +57,7 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
         {
             var actor = await AuthorizedAsync(source, ct);
             if (actor == null) denied = source.Message;
-            else
+            else if (!unfinished)
             {
                 interval = SourceRules.Interval(actor, source.Kind);
                 if (await DeferAsync(source, interval.Value, ct)) return true;

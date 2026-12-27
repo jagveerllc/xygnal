@@ -130,7 +130,12 @@ public sealed class SubscriptionTests
         });
         var scheduler = app.Create<DiscoveryScheduler>(client);
         Assert.False(await scheduler.RunOnceAsync(default));
+        // Whoever held the lease never came back.
         clock.Value = clock.Value.AddMinutes(2);
+        Assert.True(await scheduler.RunOnceAsync(default));
+        source = await db.Sources.SingleAsync();
+        Assert.Equal(("failed", 1, 0), (source.Status, source.Failures, pass));
+        clock.Value = source.NextRunAt!.Value;
         Assert.True(await scheduler.RunOnceAsync(default));
         source = await db.Sources.SingleAsync();
         Assert.Equal("failed", source.Status);
@@ -156,6 +161,41 @@ public sealed class SubscriptionTests
         Assert.True(await scheduler.RunOnceAsync(default));
         Assert.Empty(db.Sources);
         Assert.Empty(db.Signals);
+    }
+
+    [Fact]
+    public async Task A_source_that_never_finishes_waits_longer_each_time()
+    {
+        await using var db = TestDb.Create();
+        var actor = TestDb.Owner();
+        var clock = new FakeClock();
+        using var app = new XygnalHandlers(db, new TestAuthority(actor), clock);
+        var product = new Product { WorkspaceId = actor.WorkspaceId, Name = "Physics" };
+        db.Products.Add(product);
+        await db.SaveChangesAsync();
+        await app.Send(new ConnectSourceCommand(actor, new(product.Id, "feed", Url: "https://example.org/feed", Authorized: true)));
+        var (fetches, slow) = (0, true);
+        var scheduler = app.Create<DiscoveryScheduler>(Client(_ =>
+        {
+            fetches++;
+            if (slow) clock.Value = clock.Value.AddMinutes(3);
+            return Ok(Feed);
+        }));
+        for (var attempt = 1; attempt <= 4; attempt++)
+        {
+            Assert.True(await scheduler.RunOnceAsync(default));
+            Assert.True(await scheduler.RunOnceAsync(default));
+            var source = await db.Sources.SingleAsync();
+            Assert.Equal((attempt, "failed", attempt), (fetches, source.Status, source.Failures));
+            Assert.InRange((source.NextRunAt!.Value - clock.Value).TotalMinutes, Math.Pow(2, attempt), Math.Pow(2, attempt) + 1);
+            Assert.Empty(db.Signals);
+            clock.Value = source.NextRunAt.Value;
+        }
+        slow = false;
+        Assert.True(await scheduler.RunOnceAsync(default));
+        var ready = await db.Sources.SingleAsync();
+        Assert.Equal(("ready", 0), (ready.Status, ready.Failures));
+        Assert.Single(db.Signals);
     }
 
     [Fact]

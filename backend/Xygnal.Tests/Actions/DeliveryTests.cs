@@ -302,6 +302,39 @@ public sealed class DeliveryTests : IDisposable
         Assert.Equal(1, remote.Sends);
     }
 
+    [Theory]
+    [InlineData("x", "<html>")]
+    [InlineData("x", "[]")]
+    [InlineData("linkedin", "")]
+    [InlineData("instagram", "<html>")]
+    [InlineData("caxadia", "\"ok\"")]
+    public async Task An_answer_that_isnt_the_providers_leaves_the_result_open(string channel, string answer)
+    {
+        await Connect(channel);
+        var action = await Review(channel);
+        await Approve(action, await Preview(action));
+        remote.Refusal = () => new(HttpStatusCode.OK) { Content = new StringContent(answer) };
+        Assert.True(await worker.RunOnceAsync(ct));
+        Assert.Equal((DeliveryReceipt.Uncertain.Status, DeliveryReceipt.Uncertain.Problem),
+            (db.WorkItems.Single().Status, db.WorkItems.Single().Problem));
+        Assert.False(await worker.RunOnceAsync(ct));
+        Assert.Equal(1, remote.Sends);
+    }
+
+    [Theory]
+    [InlineData("<html>")]
+    [InlineData("null")]
+    public async Task An_image_that_Instagram_gives_no_number_is_declined(string answer)
+    {
+        await Connect("instagram");
+        var action = await Review("instagram");
+        await Approve(action, await Preview(action));
+        remote.Staged = answer;
+        Assert.True(await worker.RunOnceAsync(ct));
+        Assert.Equal(("canceled", "Instagram declined this image."), (db.WorkItems.Single().Status, db.WorkItems.Single().Problem));
+        Assert.Equal(0, remote.Sends);
+    }
+
     [Fact]
     public async Task ProviderIsDisabledWithoutHttpsAndExplicitConfiguration()
     {
@@ -531,6 +564,7 @@ public sealed class DeliveryTests : IDisposable
         public int Sends;
         public bool Timeout;
         public Func<HttpResponseMessage>? Refusal;
+        public string? Staged;
         public bool Allowed = true;
         public bool? PostPermission = true;
         public readonly Guid Workspace = Guid.NewGuid();
@@ -562,7 +596,7 @@ public sealed class DeliveryTests : IDisposable
                     _ => new { post = new { audience=ParentWorkspace != null ? "team" : "instance", status="published",
                         canReply=true, id=path.Split('/').Last(), workspaceId=ParentWorkspace, author=new { id=Guid.NewGuid() } } }
                 });
-            if (path=="/123/media") return Json(new { id="456" });
+            if (path=="/123/media") return Staged is { } staged ? new(HttpStatusCode.OK) { Content = new StringContent(staged) } : Json(new { id="456" });
             Key = request.Headers.TryGetValues("Idempotency-Key",out var keys)?keys.First():null;
             Body = await request.Content!.ReadAsStringAsync(ct);
             Sends++;

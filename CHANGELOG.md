@@ -3,6 +3,15 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.20.2 (2026-12-27)
+
+- A source that takes too long to read, or stops the worker each time, now waits longer after each try, as after any other failure. Before, it
+  was read again every two minutes.
+- When Instagram answers a picture with something that isn't an answer, the message says that Instagram declined it.
+- The guide to workspaces says that Viewers can create API keys that only read, and what an export leaves out of matches for internal use.
+- For self-hosters: links to calendars, for unsubscribing and to media stay out of the web server's log however they are spelled, also with
+  other capitals.
+
 ## 0.20.1 (2026-12-27)
 
 - **AI matching no longer uses up the day's posts while the workspace has no usage left.** Posts count toward `Ai:DailyPosts` only once the
