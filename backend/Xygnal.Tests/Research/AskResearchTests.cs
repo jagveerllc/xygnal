@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Jagveer.Platform.Contracts.Accounts;
 using Microsoft.Extensions.DependencyInjection;
 using Xygnal.Application.Research;
 using Xygnal.Tests.Ai;
@@ -127,6 +128,18 @@ public sealed class AskResearchTests : IDisposable
         // Nothing is retried by itself.
         Assert.Equal(3, google.Calls);
         Assert.Equal(7, (await app.Send(new GetResearchQuery(actor))).Remaining);
+    }
+
+    [Fact]
+    public async Task Where_usage_is_unlimited_a_day_has_no_last_question()
+    {
+        var app = App();
+        var question = await QuestionAsync();
+        actor.SetLimit(ProductClaim.Usage, null);
+        for (var asked = 0; asked < 3; asked++) await app.Send(question);
+        Assert.Equal(3, google.Calls);
+        var access = await app.Send(new GetResearchQuery(actor));
+        Assert.Equal((true, null), (access.Enabled, access.Remaining));
     }
 
     [Fact]

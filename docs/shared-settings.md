@@ -168,9 +168,11 @@ An app that exports telemetry has the time and the tokens of each question, neve
 | `RateLimits:Address` | `600` | `config.rateLimits.address` | Requests a minute from one address with a key or an assistant's token |
 | `RateLimits:Agent` | `60` | `config.rateLimits.agent` | Requests a minute by one key or assistant. All of a person's together may do twice as many |
 | `RateLimits:Sensitive` | `20` | `config.rateLimits.sensitive` | Requests a minute by one person for things people rarely do, such as making a key |
+| `RateLimits:VisitorDownloadsMb` | no limit | `config.rateLimits.visitorDownloadsMb` | For apps that keep files: how many MiB one visitor may download at once from a workspace whose plan has no download limit. As much again comes back over 15 days. 512 to 52428 |
 | `Commerce:Resources:<part>` | none | `config.commerce.resources` | Sells a part of the app on its own: the name of the resource in Accounts' marketplace |
 
-Each server counts the limits on its own.
+Each server counts the limits on its own. An app's own caps on AI in an hour or a day don't stop the workspaces of the people whom
+Accounts names in `Operator:Unlimited`: those who run the installation. The limits in this table do.
 
 ## One file for the whole installation
 

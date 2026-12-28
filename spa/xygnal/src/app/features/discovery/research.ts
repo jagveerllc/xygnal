@@ -16,8 +16,8 @@ interface Access {
   upgrade: boolean;
   /** Where to buy research, when it is sold separately and the person doesn't have it. */
   offer: string | null;
-  /** Questions left today. */
-  remaining: number;
+  /** Questions left today, or null where usage is unlimited. */
+  remaining: number | null;
   maxLength: number;
 }
 
@@ -99,8 +99,11 @@ interface Answer {
                 >
               </label>
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="text-note"
-                  >{{ a.remaining }} {{ a.remaining === 1 ? 'question' : 'questions' }} left today ·
+                <span class="text-note">
+                  @if (a.remaining !== null) {
+                    {{ a.remaining }} {{ a.remaining === 1 ? 'question' : 'questions' }} left today
+                    ·
+                  }
                   Each uses up to &#36;{{ ai.questionCost() }} of this workspace’s usage
                 </span>
                 <span class="flex max-w-full gap-2">
@@ -209,7 +212,7 @@ export class Research {
   });
   async search() {
     const a = this.access.result();
-    if (this.busy() || !a?.enabled || !a.remaining || !this.productId() || !this.query.trim())
+    if (this.busy() || !a?.enabled || a.remaining === 0 || !this.productId() || !this.query.trim())
       return;
     this.answer.set(null);
     this.busy.set(true);

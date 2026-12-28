@@ -21,14 +21,15 @@ public sealed class AiRequests(IXygnalDbContext db, IUsageMeter meter, IAiClient
     /// <summary>For what the model reads. Other scripts stay readable, and cost fewer tokens than escapes.</summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    /// <summary>How often the workspace may still ask today, at least once.</summary>
+    /// <summary>How often the workspace may still ask today, at least once. Null: as often as it wants, for its usage is unlimited.</summary>
     /// <exception cref="RuleException">Not now.</exception>
     /// <exception cref="FeatureNotIncludedException">Not on this plan.</exception>
-    public async Task<int> RemainingAsync(Actor actor, CancellationToken ct)
+    public async Task<int?> RemainingAsync(Actor actor, CancellationToken ct)
     {
         Rules.Require(actor.IsMember && !actor.IsDelegated, "Ask AI as a member, in the app.");
         if (!models.Enabled) throw new FeatureDisabledException("ai");
         actor.Plan.RequireFeature("ai", "This workspace's plan doesn't include AI.");
+        if (actor.Plan.UsageUnlimited) return null;
         var now = clock.GetUtcNow();
         var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
         var daily = limits.Value.DailyRequests;

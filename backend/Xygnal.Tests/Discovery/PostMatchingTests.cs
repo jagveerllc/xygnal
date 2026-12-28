@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Jagveer.Platform.Contracts.Accounts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Xygnal.Application.Ai;
@@ -231,6 +232,16 @@ public sealed class PostMatchingTests : IDisposable
         Assert.True(await PassAsync());
         Assert.False(await PassAsync());
         Assert.Equal([20, 10, 10], judge.Asked.Select(posts => posts.Length));
+    }
+
+    [Fact]
+    public async Task Where_usage_is_unlimited_a_day_has_no_limit()
+    {
+        ai.Limits.DailyPosts = 30;
+        actor.SetLimit(ProductClaim.Usage, null);
+        await FeedAsync([.. Enumerable.Range(1, 50).Select(i => $"Post number {i}")]);
+        while (await PassAsync()) { }
+        Assert.Equal([20, 20, 10], judge.Asked.Select(posts => posts.Length));
     }
 
     [Fact]

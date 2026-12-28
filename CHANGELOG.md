@@ -3,6 +3,13 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.22.0 (2026-12-28)
+
+- **AI has no daily cap in a workspace without limits.** These are the workspaces of the people whom Accounts 0.34.0 names in
+  `Operator:Unlimited`: questions, drafts and judged posts aren't counted by the day there. Everybody else keeps `Ai:DailyRequests` and
+  `Ai:DailyPosts`.
+- Profile pictures load faster: the server keeps them in memory for ten minutes.
+
 ## 0.21.1 (2026-12-28)
 
 - **A fresh permission counts only for the contact it was recorded on.** Before, it also ended the opt-out for the workspace's other products, so

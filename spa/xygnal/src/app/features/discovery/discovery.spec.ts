@@ -217,6 +217,37 @@ describe('Discovery evidence', () => {
     expect(dollars(0.87)).toBe('0.87');
   });
 
+  it('counts no questions where usage is unlimited, and asks', async () => {
+    const post = vi.fn(async () => ({ answer: 'Answer', grounded: false, citations: [] }));
+    TestBed.configureTestingModule({
+      imports: [Research],
+      providers: [
+        provideTestApp({
+          config: { settings: { ai: { provider: null, models: [helium], matching: null } } },
+        }),
+        {
+          provide: Portfolio,
+          useValue: {
+            productId: () => 'mine',
+            products: () => [{ id: 'mine', name: 'Mine', isSample: false }],
+            get: async () => ({ ...access, remaining: null }),
+            post,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Research);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.textContent).toContain('Each uses up to');
+    expect(element.textContent).not.toContain('left today');
+    fixture.componentInstance.query = 'Which events are open?';
+    await fixture.componentInstance.search();
+    expect(post).toHaveBeenCalledOnce();
+  });
+
   it('asks the chosen model and says what a question to it can cost', async () => {
     const models = [
       helium,

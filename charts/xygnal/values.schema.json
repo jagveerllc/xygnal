@@ -228,6 +228,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 1000000
+          },
+          "visitorDownloadsMb": {
+            "type": "integer",
+            "minimum": 512,
+            "maximum": 52428
           }
         }
       },

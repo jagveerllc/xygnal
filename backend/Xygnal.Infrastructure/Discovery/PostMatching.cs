@@ -50,7 +50,7 @@ public sealed class PostMatching(XygnalDbContext db, Ingestion ingestion, IPostJ
         // Before any post is taken: what is refused before the model is asked doesn't count toward the day.
         // Leaving this method charges what was used, or nothing without an answer that can be read.
         await using var hold = await meter.ReserveAsync(payer.ExternalId, payer.Subject, "ai_tokens", most, $"matching-{Guid.NewGuid():N}", ct);
-        var batch = await TakeAsync(product, ct);
+        var batch = await TakeAsync(product, payer.Plan.UsageUnlimited ? int.MaxValue : limits.Value.DailyPosts, ct);
         if (batch.Length == 0) return;
         Judgement answer;
         try
@@ -91,7 +91,8 @@ public sealed class PostMatching(XygnalDbContext db, Ingestion ingestion, IPostJ
     /// Takes the newest posts off the list before anything is asked, so that no other worker asks for them too. A post whose
     /// evidence changes meanwhile comes back on the list by itself.
     /// </summary>
-    private async Task<Opportunity[]> TakeAsync(Product product, CancellationToken ct)
+    /// <param name="daily">How many the workspace may have judged today.</param>
+    private async Task<Opportunity[]> TakeAsync(Product product, int daily, CancellationToken ct)
     {
         db.ChangeTracker.Clear();
         await using var tx = await db.BeginWorkspaceWriteAsync(product.WorkspaceId, ct);
@@ -99,7 +100,7 @@ public sealed class PostMatching(XygnalDbContext db, Ingestion ingestion, IPostJ
         var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
         var day = DateOnly.FromDateTime(now.UtcDateTime);
         var usage = await db.PostJudgementDays.SingleOrDefaultAsync(r => r.WorkspaceId == product.WorkspaceId && r.Day == day, ct);
-        var left = limits.Value.DailyPosts - (usage?.Count ?? 0);
+        var left = daily - (usage?.Count ?? 0);
         if (left <= 0) throw new RateLimitedException(today.AddDays(1) - now);
         var batch = await Waiting().Where(o => o.WorkspaceId == product.WorkspaceId && o.ProductId == product.Id)
             .OrderByDescending(o => o.UpdatedAt).ThenBy(o => o.Id).Take(Math.Min(Batch, left)).ToArrayAsync(ct);
