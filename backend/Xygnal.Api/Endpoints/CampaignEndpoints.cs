@@ -1,4 +1,5 @@
 using Jagveer.Platform.Contracts.Formats;
+using Jagveer.Platform.Runtime.Measurement;
 using Xygnal.Application.Growth;
 
 namespace Xygnal.Api.Endpoints;
@@ -10,7 +11,7 @@ public static class CampaignEndpoints
         group.MapGet("/campaigns", (Guid? productId, string? cursor, int? limit, ISender sender, Actor actor, CancellationToken ct) =>
             sender.Send(new ListCampaignsQuery(actor, productId, cursor, limit), ct)).AllowKeys("read");
         group.MapPost("/campaigns", (CampaignRequest body, ISender sender, Actor actor, CancellationToken ct) =>
-            sender.Send(new CreateCampaignCommand(actor, body), ct));
+            sender.Send(new CreateCampaignCommand(actor, body), ct)).MeasureOnSuccess("campaign_created");
         group.MapPut("/campaigns/{id:guid}", (Guid id, CampaignRequest body, ISender sender, Actor actor, CancellationToken ct) =>
             sender.Send(new UpdateCampaignCommand(actor, id, body), ct));
         group.MapDelete("/campaigns/{id:guid}", async (Guid id, int revision, ISender sender, Actor actor, CancellationToken ct) =>

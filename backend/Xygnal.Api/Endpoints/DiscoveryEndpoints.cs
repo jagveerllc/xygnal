@@ -1,3 +1,4 @@
+using Jagveer.Platform.Runtime.Measurement;
 using Xygnal.Application.Actions;
 using Xygnal.Application.Discovery;
 
@@ -33,7 +34,7 @@ public static class DiscoveryEndpoints
         group.MapGet("/opportunities/{id:guid}", (Guid id, ISender sender, Actor actor, CancellationToken ct) =>
             sender.Send(new GetOpportunityQuery(actor, id), ct)).AllowKeys("read");
         group.MapPost("/opportunities/{id:guid}/review", (Guid id, Review body, ISender sender, Actor actor, CancellationToken ct) =>
-            sender.Send(new ReviewOpportunityCommand(actor, id, body), ct)).AllowKeys("triage");
+            sender.Send(new ReviewOpportunityCommand(actor, id, body), ct)).MeasureOnSuccess("opportunity_updated").AllowKeys("triage");
         group.MapPost("/opportunities/{id:guid}/draft", (Guid id, DraftRequest body, ISender sender, Actor actor, CancellationToken ct) =>
             sender.Send(new DraftMessageCommand(actor, id, body.Note, body.Model), ct)).LimitAi();
         group.MapGet("/signals", (Guid? productId, string? q, string? status, string? kind, string? cursor, int? limit,

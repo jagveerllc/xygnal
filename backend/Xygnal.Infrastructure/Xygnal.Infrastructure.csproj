@@ -17,6 +17,6 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.5]" />
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.6]" />
   </ItemGroup>
 </Project>

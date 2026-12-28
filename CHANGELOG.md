@@ -3,6 +3,14 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.23.0 (2026-12-29)
+
+- **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off
+  by default, and then nothing goes to Google. The actions are a new contact, a new campaign and a reviewed opportunity. The app never loads
+  a script of Google's, and API keys and assistants never count ([the settings](docs/shared-settings.md#google-analytics)).
+- Search engines leave the app's pages out, and links to them have a clearer description. There are icons in 48 and 96 pixels too.
+- The shared packages are 0.1.6.
+
 ## 0.22.0 (2026-12-28)
 
 - **AI has no daily cap in a workspace without limits.** These are the workspaces of the people whom Accounts 0.34.0 names in

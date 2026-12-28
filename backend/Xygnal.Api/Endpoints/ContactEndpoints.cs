@@ -1,3 +1,4 @@
+using Jagveer.Platform.Runtime.Measurement;
 using Xygnal.Application.Growth;
 
 namespace Xygnal.Api.Endpoints;
@@ -9,7 +10,7 @@ public static class ContactEndpoints
         group.MapGet("/contacts", (Guid? productId, Guid? opportunityId, string? q, string? cursor, int? limit, ISender sender,
             Actor actor, CancellationToken ct) => sender.Send(new ListContactsQuery(actor, productId, opportunityId, q, cursor, limit), ct));
         group.MapPost("/contacts", (ContactRequest body, ISender sender, Actor actor, CancellationToken ct) =>
-            sender.Send(new CreateContactCommand(actor, body), ct));
+            sender.Send(new CreateContactCommand(actor, body), ct)).MeasureOnSuccess("contact_created");
         group.MapPost("/contacts/import", (ContactImport body, ISender sender, Actor actor, CancellationToken ct) =>
             sender.Send(new ImportContactsCommand(actor, body), ct));
         group.MapGet("/contacts/{id:guid}", (Guid id, ISender sender, Actor actor, CancellationToken ct) =>

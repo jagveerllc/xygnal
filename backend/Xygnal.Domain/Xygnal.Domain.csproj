@@ -4,6 +4,6 @@
     <Using Include="Jagveer.Platform.Contracts.Problems" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.5]" />
+    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.6]" />
   </ItemGroup>
 </Project>

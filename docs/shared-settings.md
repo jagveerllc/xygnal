@@ -105,6 +105,32 @@ a folder at the same path.
 
 Links to the account center aren't settings: they come from `Accounts:Url`.
 
+## Google Analytics
+
+The app sends nothing to Google Analytics unless you set this up, and it never loads a script of Google's. It is for an
+installation with a website of its own that asks people whether they accept Google Analytics 4 there. The app then counts a
+few actions of people who said yes. Its own usage counters and limits have nothing to do with it.
+
+| Setting | Default | Helm | Meaning |
+| --- | --- | --- | --- |
+| `Analytics:Enabled` | `false` | `backend.extraEnv` | Count actions |
+| `Analytics:Website` | none | `backend.extraEnv` | Where people choose, such as `https://example.com`. The app has to be on a subdomain of it, with https. Leave it set after you turn this off, so that people can still take their choice back |
+| `Analytics:MeasurementId` | none | `backend.extraEnv` | The website's web stream, `G-...` |
+| `Analytics:ApiSecret` | none | `backend.extraEnv`, from a Secret | A Measurement Protocol secret of that stream. Without it the app starts, says so in its log and counts nothing |
+
+What the website does:
+
+- It shows its choice at `/?privacy=analytics`. The app's footer links there as **Analytics preferences**.
+- It passes a yes on with a form `POST` to the app's `/api/measurement/consent`, with cookies:
+  `consent=v1.yes.<until>` for up to 180 days, and `context=v1.<stream>.<client>.<session>.<until>` for up to 30 minutes. `client` is Google's two
+  numbers with a dot between them, and times are Unix seconds. An empty `POST` takes the choice back.
+
+The app takes that only from the website's exact address. It keeps the visit for at most 30 minutes, in cookies that no
+other host gets. It counts an action when it succeeds for a signed-in person in the browser. API keys and assistants don't
+count, and neither do people whose browser sends Do Not Track or Global Privacy Control. Google gets the name of the action, the name of the
+app and the numbers of the visit, with its use for advertising refused. It gets no person, workspace, address, title or text. The first
+action after a choice is also sent as `activation`, and a cookie remembers that until the choice ends.
+
 ## Features
 
 `Features:<name>=false` turns a part of the app off for everyone (Helm: `config.features.<name>`). The app's
