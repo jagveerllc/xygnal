@@ -3,6 +3,14 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.21.1 (2026-12-28)
+
+- **A fresh permission counts only for the contact it was recorded on.** Before, it also ended the opt-out for the workspace's other products, so
+  somebody who had been deleted there could be added again with a permission from before they opted out.
+- When somebody unsubscribes with a link from before their contact was erased, their contacts of other products show the opt-out too. Emails to
+  them had stopped already.
+- For self-hosters: the migration adds the time of each opt-out. Those that were kept before get the time of the update.
+
 ## 0.21.0 (2026-12-27)
 
 - **An opt-out counts for every product of a workspace, and stays when its product is deleted.** Before, somebody who unsubscribed from one

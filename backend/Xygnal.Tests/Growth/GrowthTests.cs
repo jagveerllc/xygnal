@@ -422,6 +422,26 @@ public sealed class GrowthTests
         await app.Send(new ChangeConsentCommand(actor, again.Id, new(again.Revision, true, "Asked for news at the fair")));
         Assert.NotNull(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
         Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, second.Id, two.Id, Ct));
+        // It is for that product only: nobody brings the others back by adding the person anew, or this one.
+        await app.Send(new DeleteContactCommand(actor, two.Id, two.Revision));
+        Assert.Equal(409, await app.Refused(new CreateContactCommand(actor, input with { ProductId = second.Id })));
+        db.ChangeTracker.Clear();
+        // The link in the first product's emails still works, and a no is newer than the yes then.
+        await app.Send(new UnsubscribeCommand(one.OptOutToken));
+        Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
+        again = await db.Contacts.SingleAsync(c => c.Id == again.Id, Ct);
+        Assert.False(again.Consent);
+        Assert.Equal("opt-out", (await app.Send(new GetContactQuery(actor, again.Id))).History[0].Kind);
+        // Also one of which only the time is known, such as one from before the times were kept.
+        await db.Contacts.Where(c => c.Id == again.Id).ExecuteUpdateAsync(set => set.SetProperty(c => c.Consent, true), Ct);
+        await db.EmailSuppressions.ExecuteDeleteAsync(Ct);
+        db.ChangeTracker.Clear();
+        Assert.NotNull(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
+        await db.Database.ExecuteSqlAsync($"""INSERT INTO "EmailSuppressions" ("WorkspaceId", "ProductId", "AddressKey", "Permanent") VALUES ({actor.WorkspaceId}, {first.Id}, {one.AddressKey}, false)""", Ct);
+        Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
+        again = await db.Contacts.SingleAsync(c => c.Id == again.Id, Ct);
+        await app.Send(new ChangeConsentCommand(actor, again.Id, new(again.Revision, true, "Changed their mind")));
+        Assert.NotNull(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));
         await ContactConsent.SuppressAddressAsync(db, actor.WorkspaceId, second.Id, input.Email, DateTimeOffset.UtcNow, Ct);
         await db.SaveChangesAsync(Ct);
         Assert.Null(await ContactConsent.GetAsync(db, actor.WorkspaceId, third.Id, again.Id, Ct));

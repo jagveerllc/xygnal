@@ -44,7 +44,10 @@ public sealed partial class XygnalDbContext
         contact.HasOne<Opportunity>().WithMany().HasForeignKey(c => new { c.WorkspaceId, c.ProductId, c.OpportunityId })
             .HasPrincipalKey(o => new { o.WorkspaceId, o.ProductId, o.Id }).OnDelete(DeleteBehavior.NoAction);
         // Only the workspace takes an opt-out along. It counts after its product is deleted.
-        model.Entity<EmailSuppression>().HasKey(c => new { c.WorkspaceId, c.ProductId, c.AddressKey });
+        var optOut = model.Entity<EmailSuppression>();
+        optOut.HasKey(c => new { c.WorkspaceId, c.ProductId, c.AddressKey });
+        // For what was kept before the time was.
+        optOut.Property(c => c.At).HasDefaultValueSql("now()");
         model.Entity<JourneyEntry>().HasOne<Contact>().WithMany()
             .HasForeignKey(c => new { c.WorkspaceId, c.ProductId, c.ContactId })
             .HasPrincipalKey(c => new { c.WorkspaceId, c.ProductId, c.Id }).OnDelete(DeleteBehavior.Cascade);

@@ -59,6 +59,8 @@ public sealed class EmailSuppression
     public Guid ProductId { get; set; }
     public string AddressKey { get; set; } = "";
     public bool Permanent { get; set; }
+    /// <summary>When it was last said. Only a later yes counts.</summary>
+    public DateTimeOffset At { get; set; }
 }
 
 public sealed class CampaignLink

@@ -1253,6 +1253,11 @@ namespace Xygnal.Infrastructure.Migrations
                     b.Property<string>("AddressKey")
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset>("At")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<bool>("Permanent")
                         .HasColumnType("boolean");
 
