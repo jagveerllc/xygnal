@@ -107,8 +107,8 @@ Links to the account center aren't settings: they come from `Accounts:Url`.
 ## Reports
 
 People report bugs, and what others published. **Accounts takes these reports by default**, and nothing has to be set for it here.
-An installation that also runs Administration, a separate service for operators that isn't published yet, can have them answered in its
-Support site instead, where people follow their case. Each app is switched on its own:
+An installation that also runs [Administration](https://github.com/jagveerllc/administration), a separate service for operators, can have them
+answered in its Support site instead, where people follow their case. Each app is switched on its own:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
