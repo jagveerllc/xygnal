@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same.
 # What the charts of all apps must do. ci/template-assertions.sh sources it, adds what is the app's own, and ends with `finish`.
+# shellcheck disable=SC2154 # app, ci and chart are from assert.sh
 set -euo pipefail
 
 # shellcheck source=/dev/null
