@@ -1,14 +1,13 @@
 ---
 title: Shared settings
-description: "The settings that every app has: Accounts, the instance's name and look, its links and menus, proxies and limits."
+description: "The settings that every app has: Accounts, the instance's name and look, links and menus, optional Google Analytics, proxies and limits."
 ---
 
 Every app in the family reads these the same way. The app's own settings are on its [Configuration](configuration.md) page.
 
-A setting is an environment variable with `__` in place of `:`, such as `Accounts__Url`. With Helm, use the value in the
-third column. A list takes a number per entry: `ForwardedHeaders__KnownNetworks__0`. The server checks everything when it
-starts, and stops with a message that names the setting when something is wrong. The API and the worker need the same
-settings.
+A setting is an environment variable with `__` in place of `:`, such as `Accounts__Url`. With Helm, use the Helm column
+where present. A list takes a number per entry, such as `ForwardedHeaders__KnownNetworks__0`. The server checks settings
+at startup. The API and the worker share most settings. Configure [Google Analytics](#google-analytics) on the API alone.
 
 Accounts can write most of them for you, for all your apps together: see
 [One file for the whole installation](#one-file-for-the-whole-installation).
@@ -107,29 +106,119 @@ Links to the account center aren't settings: they come from `Accounts:Url`.
 
 ## Google Analytics
 
-The app sends nothing to Google Analytics unless you set this up, and it never loads a script of Google's. It is for an
-installation with a website of its own that asks people whether they accept Google Analytics 4 there. The app then counts a
-few actions of people who said yes. Its own usage counters and limits have nothing to do with it.
+**Off by default.** Leave all four settings unset to send nothing to Google Analytics. Usage limits and billing
+work independently. To count events, you need your own Google Analytics 4 (GA4) web stream and a website that
+asks each visitor for consent. The app never loads Google's tag.
 
-| Setting | Default | Helm | Meaning |
+The [self-hosting guide](self-hosting.md#google-analytics) lists this app's events. You can choose the stream for each installation.
+Changing the event list or using another provider requires a code change. Describe the events and how to withdraw
+consent in your privacy notice before switching them on.
+
+### Configure the app API
+
+Use HTTPS for both hosts. For example, serve the website at `https://example.com` and set `App:PublicUrl`
+(`config.publicUrl` in Helm) to `https://app.example.com`. The app must be on a subdomain of the website. The default HTTP setup on localhost
+cannot use this integration.
+
+| Setting | Default | Environment variable | What to supply |
 | --- | --- | --- | --- |
-| `Analytics:Enabled` | `false` | `backend.extraEnv` | Count actions |
-| `Analytics:Website` | none | `backend.extraEnv` | Where people choose, such as `https://example.com`. The app has to be on a subdomain of it, with https. Leave it set after you turn this off, so that people can still take their choice back |
-| `Analytics:MeasurementId` | none | `backend.extraEnv` | The website's web stream, `G-...` |
-| `Analytics:ApiSecret` | none | `backend.extraEnv`, from a Secret | A Measurement Protocol secret of that stream. Without it the app starts, says so in its log and counts nothing |
+| `Analytics:Enabled` | `false` | `Analytics__Enabled` | `true` to count eligible actions |
+| `Analytics:Website` | unset | `Analytics__Website` | Exact website origin without a path or trailing slash |
+| `Analytics:MeasurementId` | unset | `Analytics__MeasurementId` | Web stream measurement ID, such as `G-ABC1234567` |
+| `Analytics:ApiSecret` | unset | `Analytics__ApiSecret` | Measurement Protocol API secret created under that same web stream in GA4 Admin |
 
-What the website does:
+Keep the secret in the API's runtime environment. Never put it in browser code, a public configuration file or Git.
+The API needs outbound HTTPS access to `www.google-analytics.com`. Keep request URLs out of proxy logs because
+the Measurement Protocol sends the secret in the query string.
 
-- It shows its choice at `/?privacy=analytics`. The app's footer links there as **Analytics preferences**.
-- It passes a yes on with a form `POST` to the app's `/api/measurement/consent`, with cookies:
-  `consent=v1.yes.<until>` for up to 180 days, and `context=v1.<stream>.<client>.<session>.<until>` for up to 30 minutes. `client` is Google's two
-  numbers with a dot between them, and times are Unix seconds. An empty `POST` takes the choice back.
+**Helm.** Create a Kubernetes Secret in the app's namespace. This example reads its `api-secret` key from
+`app-ga4`. Replace the sample origin and stream ID, and merge these entries with any existing `backend.extraEnv` list.
 
-The app takes that only from the website's exact address. It keeps the visit for at most 30 minutes, in cookies that no
-other host gets. It counts an action when it succeeds for a signed-in person in the browser. API keys and assistants don't
-count, and neither do people whose browser sends Do Not Track or Global Privacy Control. Google gets the name of the action, the name of the
-app and the numbers of the visit, with its use for advertising refused. It gets no person, workspace, address, title or text. The first
-action after a choice is also sent as `activation`, and a cookie remembers that until the choice ends.
+```yaml
+backend:
+  extraEnv:
+    - name: Analytics__Enabled
+      value: "true"
+    - name: Analytics__Website
+      value: "https://example.com"
+    - name: Analytics__MeasurementId
+      value: "G-ABC1234567"
+    - name: Analytics__ApiSecret
+      valueFrom:
+        secretKeyRef:
+          name: app-ga4
+          key: api-secret
+```
+
+**Docker Compose.** Add a private `env_file` with the four variables to the `backend` service. Keep it separate
+from any `.env` shared with workers. Check the service's `environment` entries, which override `env_file`.
+Set `App__PublicUrl` there if the service would otherwise use an HTTP address.
+
+If you [generate the installation with Accounts](#one-file-for-the-whole-installation), use a Compose override
+for the generated `<release>-api` service or an additional Helm values file. The installer rejects `config.analytics`.
+
+### Connect the website
+
+Provide a choice at `/?privacy=analytics` on your website. The app adds **Analytics preferences** to its footer
+when measurement is configured. Your website implements this page, asks before loading GA4 and lets people decline
+or withdraw. Keep cookies on their own hosts.
+
+After acceptance, read `client_id` and `session_id` from your website's Google tag. The client ID consists of two
+numbers separated by a dot. Use positive integer Unix timestamps in seconds for both expiries. The choice can last
+up to 180 days and the visit up to 30 minutes. The example allows a minute for clock differences on the visit.
+
+Call `sendChoice({ choiceUntil, clientId, sessionId })` from the website for each visit with valid consent.
+Keep the original choice expiry when sending a new visit. Replace the example stream ID and app origin.
+Send requests in order and await each response so a late acceptance cannot undo a withdrawal.
+
+```js
+async function sendChoice(grant) {
+  const body = new URLSearchParams()
+  if (grant) {
+    const { choiceUntil, clientId, sessionId } = grant
+    const visitUntil = Math.min(choiceUntil, Math.floor(Date.now() / 1000) + 29 * 60)
+    body.set('consent', `v1.yes.${choiceUntil}`)
+    body.set('context', `v1.G-ABC1234567.${clientId}.${sessionId}.${visitUntil}`)
+  }
+  const response = await fetch('https://app.example.com/api/measurement/consent', {
+    method: 'POST', mode: 'cors', credentials: 'include', body,
+    redirect: 'error', referrerPolicy: 'no-referrer'
+  })
+  if (response.status !== 204) throw new Error('The app did not receive the choice')
+}
+```
+
+The app checks the stream ID and the exact website origin. If a proxy terminates TLS, make sure the API sees
+the original HTTPS scheme and app host. Allow the app origin in the website's `connect-src` policy.
+On withdrawal, stop the website's tag, clear its analytics cookies and call `sendChoice(null)`. This sends an
+empty body to clear the app's cookies. Retry a failed withdrawal when the app is reachable. Without a new grant,
+the app stops counting when the visit or choice expires, whichever comes first.
+
+### Verify and turn off
+
+1. In a fresh browser profile, check that the app has no `__Host-jv-ga` visit cookie before consent or after declining. A direct visit to
+   the app cannot grant consent.
+2. Accept on your website and check for a `204` response to the consent request. Sign in to the app in the same
+   browser, complete a listed action and check GA4 Realtime. The API sends the event to Google. A `204` only
+   confirms the app handled the choice.
+3. Withdraw through **Analytics preferences** and check that the app clears its visit cookies and activation marker.
+4. To stop collection for everyone, set `Analytics:Enabled` to `false` and redeploy. Leave `Analytics:Website`
+   set so the website can still send withdrawals. Disable the website's tag separately.
+
+The API rejects an invalid website origin at startup. When enabled, it also requires a valid stream ID. If enabled
+without a well-formed secret, it logs a warning and counts nothing. Kubernetes cannot start a container if a required Secret or key is missing.
+Restart the API after rotating the secret.
+
+### What reaches Google
+
+The API counts successful actions by signed-in people in the app's own browser pages. It ignores API keys,
+assistants and requests with Do Not Track or Global Privacy Control enabled. It sends the event name, the
+instance ID as `product`, pseudonymous client and session IDs and a fixed engagement time of 1 ms. Choose an
+instance ID without personal information. Advertising use is denied. The payload excludes account and workspace
+IDs, private URLs, titles and user content.
+
+The first eligible action also sends `activation`. A host-only cookie remembers that until the choice expires
+or is withdrawn. This counts activity in a browser and does not establish a new signup or a purchase.
 
 ## Features
 

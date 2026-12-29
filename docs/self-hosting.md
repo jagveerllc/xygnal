@@ -94,6 +94,21 @@ With the bundled PostgreSQL and in Compose, the API migrates when it starts.
   an old one stops. Raise both if your load balancer needs longer. The wait needs
   Kubernetes 1.30 or later.
 
+## Google Analytics
+
+Google Analytics 4 (GA4) is **off by default**. To count the actions below, use your own web stream and
+[configure the API and website consent flow](shared-settings.md#google-analytics). The API counts successful actions by
+signed-in visitors who opted in. The first eligible action also sends `activation`.
+
+[Campaign results and signed events](measurement.md) work independently of GA4. Contact details and
+campaign content stay out of these events.
+
+| Event | When Xygnal counts it |
+| --- | --- |
+| `contact_created` | Someone adds a contact |
+| `campaign_created` | Someone creates a campaign |
+| `opportunity_updated` | Someone reviews an opportunity |
+
 ## Monitoring
 
 - `/health/live` says that the process runs, `/health/ready` that it reaches a migrated

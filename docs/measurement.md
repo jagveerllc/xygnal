@@ -3,6 +3,9 @@ title: Campaigns, events and contacts
 description: "Record results, compare campaigns over time, accept signed events from your own product and handle contact data with consent."
 ---
 
+Campaign reports use the results and events described here. They work even when
+[Google Analytics](self-hosting.md#google-analytics) is off. Enabling it does not forward these results to Google.
+
 ## Compare outcomes
 
 When an action is done, use **Record a result** on it, on its match in **Explore** or under **Campaigns** to enter a reply, acceptance, activation or sale. Say when it happened and add a note. Time in minutes and spend in USD are optional. Leave out the minutes you already entered with **Mark as done**, or with another result. Refunds use positive amounts and subtract from net sales. For example, when an organizer accepts a workshop proposal that took you 30 minutes and no ads, record one acceptance, 30 minutes and no spend. Opening a draft, following a link or approving a post does not count as a result.

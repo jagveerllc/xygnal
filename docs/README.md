@@ -27,5 +27,5 @@ it took.
 ## Run it yourself
 
 - [Self-hosting](self-hosting.md)
-- [Shared settings](shared-settings.md)
+- [Shared settings](shared-settings.md), including [optional Google Analytics](shared-settings.md#google-analytics)
 - [Configuration](configuration.md)

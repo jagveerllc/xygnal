@@ -6,8 +6,11 @@ description: "Every Xygnal setting, its default and its Helm value."
 [Shared settings](shared-settings.md) has what every app reads the same way: the app's address, the database, Accounts, the name and
 look, links, menus, proxies and request limits. This page has the rest. A setting is an environment variable with `__` in place of
 `:`, for example `Ai__Model`. With Helm, set the value in the third column, or any setting of this page under
-`config.extraAppSettings`. The API and worker need the same settings. A wrong value stops the start with a message that names
+`config.extraAppSettings`. The API and worker share most settings. A wrong value stops the start with a message that names
 the setting.
+
+[Google Analytics](shared-settings.md#google-analytics) is optional and off by default. Set `Analytics:*` only
+on the API. The [self-hosting guide](self-hosting.md#google-analytics) lists the events.
 
 | Setting | Default | Helm | Meaning |
 | --- | --- | --- | --- |
