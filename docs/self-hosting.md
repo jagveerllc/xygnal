@@ -123,19 +123,22 @@ With the bundled PostgreSQL and in Compose, the API migrates when it starts.
 
 ## Operator cutover
 
-For source builds, the staged 0.1.7 locks use [locally packed SDK archives](https://github.com/jagveerllc/packages/blob/main/docs/consumers.md#preview-a-matched-build-before-publication).
-Use the preview procedure in the matching packages checkout until all five artifacts are published and
-the application locks have been refreshed against that release. Upgrade the API, worker and browser together.
+Upgrade the API, worker and browser together. Two more variables, set on the backend and the worker, are off by default:
+
+- `AdministrationSupport__SendCopies=true` sends reviewers a copy of what was reported, and the picture, browser logs and
+  page of a bug report. Without it they get the title and ID of an item, and only the text of a bug report.
+- `AdministrationSupport__AllowPrivateHttp=true` accepts an `http` origin. Use it only inside a cluster whose network
+  policy admits nobody but the apps.
 
 Accounts handles bug reports by default. To route them to Administration, first create a private Support
 queue with this installation's instance ID and **no item kinds**. Test the operator response path and keep
 an independent support contact available. Pause intake and drain the old mailbox before switching.
 
 Set `AdministrationSupport__Enabled=true` and `AdministrationSupport__Origin` on both backend and worker.
-Use a private HTTPS origin without a trailing slash. Set `AdministrationSupport__ServiceKey` from a dedicated
+Use a private origin without a trailing slash. Set `AdministrationSupport__ServiceKey` from a dedicated
 Secret containing 32–64 random bytes in single-line Base64. Leave `AdministrationSupport__ItemKinds` unset.
 For Helm, merge these environment variables into each workload's `extraEnv` by name. Keep credentials out of
-frontend configuration. Send a synthetic bug, check that no page address, screenshot or logs reach the queue
+frontend configuration. Send a synthetic bug, check what reaches the queue
 and confirm that retrying a failed submission creates one case. An outage must never send it to both systems.
 
 ## Google Analytics

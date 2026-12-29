@@ -1,6 +1,6 @@
 {{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
 {{/*
-What the charts of all apps have in common. An app says what is its own in six templates, which _helpers.tpl defines. Each may
+What the charts of all services have in common. A chart says what is its own in six templates, which _helpers.tpl defines. Each may
 be empty:
 
   xygnal.own.secretKeys   the Secret's keys besides the common ones, a YAML list like xygnal.secretKeys below
@@ -154,7 +154,7 @@ the pods themselves. "exact" is for one address, without what is below it. With 
 */}}
 {{- define "xygnal.routes" -}}
 - { path: /api }
-{{- if ne "xygnal" "accounts" }}
+{{- if not (has "xygnal" (list "accounts" "administration")) }}
 - { path: /mcp, exact: true }
 - { path: /.well-known/oauth-protected-resource }
 {{- end }}
@@ -214,7 +214,7 @@ from the value of the same name (accounts-client-secret from secrets.accountsCli
 with that many characters when it is first needed, and then kept.
 */}}
 {{- define "xygnal.secretKeys" -}}
-{{- if ne "xygnal" "accounts" }}
+{{- if not (has "xygnal" (list "accounts" "administration")) }}
 - { key: accounts-client-secret, setting: Accounts__ClientSecret, needed: true, by: Accounts }
 {{- end }}
 {{- /* Of an app that signs links or keeps tokens of other services. */}}

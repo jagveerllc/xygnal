@@ -49,12 +49,9 @@ there is saved at once.
 
 ## Report a bug
 
-Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data.
-On an installation with [Support](self-hosting.md#operator-cutover), the report includes your description,
-account identifier and app version. The app skips screenshots and browser logs. Check Support for replies.
-
-On the default Accounts route, review the screenshot and browser logs before sending. You can leave either
-out. Replies go to your email address.
+Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data. A picture of
+the page and the browser's logs go along where the dialog shows them, and you can leave either out. The dialog also
+says where the answer comes: to your email address, or in [Support](self-hosting.md#operator-cutover).
 If the menu has no reporting option, use the installation's support contact.
 
 ## Plans
