@@ -49,9 +49,13 @@ there is saved at once.
 
 ## Report a bug
 
-**Report a bug** in the account menu writes to the people who run this instance. Say what went wrong. A screenshot of
-the page and the browser's logs come with it unless you leave them out, and you see both before you send them. An answer
-comes to your email address. If the menu doesn't have it, this instance takes reports in another way.
+Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data.
+On an installation with [Support](self-hosting.md#operator-cutover), the report includes your description,
+account identifier and app version. The app skips screenshots and browser logs. Check Support for replies.
+
+On the default Accounts route, review the screenshot and browser logs before sending. You can leave either
+out. Replies go to your email address.
+If the menu has no reporting option, use the installation's support contact.
 
 ## Plans
 

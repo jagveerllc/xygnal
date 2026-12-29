@@ -3,6 +3,10 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## Unreleased
+
+- Use the shared 0.1.7 backend, worker and browser packages together. The
+  [optional Support integration](docs/self-hosting.md#operator-cutover) for bug reports is off by default.
 ## 0.23.0 (2026-12-29)
 
 - **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off
