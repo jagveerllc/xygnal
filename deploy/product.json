@@ -16,5 +16,18 @@
   "meters": [
     "xygnal.ai_tokens",
     "xygnal.grounding_queries"
-  ]
+  ],
+  "limitRules": {
+    "source_interval_hours": {
+      "lowerIsBetter": true,
+      "minimum": 1,
+      "maximum": 720,
+      "allowUnlimited": false,
+      "unit": "hour"
+    }
+  },
+  "meterUnits": {
+    "xygnal.ai_tokens": "token",
+    "xygnal.grounding_queries": "query"
+  }
 }
