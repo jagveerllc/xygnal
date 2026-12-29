@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "xygnal",
+  "topology": "standard",
+  "worker": true,
+  "resource": "research",
+  "defaults": {
+    "research": true
+  },
+  "requiredServices": [
+    "api",
+    "web",
+    "database"
+  ],
+  "capabilities": {
+    "connectors": {
+      "requires": [],
+      "services": [
+        "accounts"
+      ]
+    },
+    "research": {
+      "requires": [],
+      "services": [
+        "model"
+      ]
+    },
+    "apiKeys": {
+      "requires": [],
+      "services": []
+    },
+    "mcp": {
+      "requires": [],
+      "services": []
+    }
+  }
+}
