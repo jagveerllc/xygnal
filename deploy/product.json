@@ -29,5 +29,30 @@
   "meterUnits": {
     "xygnal.ai_tokens": "token",
     "xygnal.grounding_queries": "query"
-  }
+  },
+  "connectorScopes": [
+    {
+      "scope": "xygnal.read",
+      "label": "Read products, opportunities and results",
+      "detail": "Includes permitted evidence and source health. Contact details stay private.",
+      "viewers": true,
+      "feature": "agents"
+    },
+    {
+      "scope": "xygnal.triage",
+      "label": "Add signals and review opportunities",
+      "feature": "agents"
+    },
+    {
+      "scope": "xygnal.drafts",
+      "label": "Draft actions",
+      "detail": "You must approve each send or publication in Xygnal.",
+      "feature": "agents"
+    },
+    {
+      "scope": "xygnal.outcomes",
+      "label": "Record outcomes",
+      "feature": "agents"
+    }
+  ]
 }
