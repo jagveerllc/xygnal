@@ -150,9 +150,11 @@ backend:
           key: api-secret
 ```
 
-**Docker Compose.** Add a private `env_file` with the four variables to the `backend` service. Keep it separate
-from any `.env` shared with workers. Check the service's `environment` entries, which override `env_file`.
-Set `App__PublicUrl` there if the service would otherwise use an HTTP address.
+**Docker Compose.** Put the four environment variables in a private file outside the checkout.
+Add it to the `backend` service's `env_file` list. Keep it separate from any `.env` shared with workers.
+The service's `environment` entries take precedence over `env_file`. Set `App__PublicUrl` in
+`environment` if the service would otherwise use an HTTP address. Check the merged configuration with
+`docker compose config --quiet`. Omitting `--quiet` can print the secret.
 
 If you [generate the installation with Accounts](#one-file-for-the-whole-installation), use a Compose override
 for the generated `<release>-api` service or an additional Helm values file. The installer rejects `config.analytics`.
@@ -278,7 +280,7 @@ An app that exports telemetry has the time and the tokens of each question, neve
 | `ForwardedHeaders:KnownNetworks` | this computer | `config.forwardedHeaders.knownNetworks` | Addresses or ranges of the proxies in front, which may say who the client is and that it used `https`. They must pass on `Host` unchanged |
 | `ForwardedHeaders:ForwardLimit` | `1` | `config.forwardedHeaders.forwardLimit` | How many proxies are in front |
 | `Outbound:AllowedHosts` | none | `config.outbound.allowedHosts` | For apps that fetch other sites: hosts in your own network that people may use as a source or address, without a port. Otherwise the app reaches only the public internet |
-| `App:SigningSecret` | required in these apps | Secret key `signing-secret` | For apps that sign links or keep tokens of other services: a random text of 32 characters or more, the same for all servers. When it changes, links stop working and those services have to be connected again |
+| `App:SigningSecret` | required except in Ayrport | Secret key `signing-secret` | Use a random string of at least 32 characters, the same on all servers. Keep the previous secret during rotation so signed links and connections keep working |
 | `App:PreviousSigningSecrets` | none | Secret keys `previous-signing-secret-0` to `-2` | The secrets from before, so that a change breaks nothing. They only check and read |
 | `RateLimits:Address` | `600` | `config.rateLimits.address` | Requests a minute from one address with a key or an assistant's token |
 | `RateLimits:Agent` | `60` | `config.rateLimits.agent` | Requests a minute by one key or assistant. All of a person's together may do twice as many |
@@ -286,17 +288,25 @@ An app that exports telemetry has the time and the tokens of each question, neve
 | `RateLimits:VisitorDownloadsMb` | no limit | `config.rateLimits.visitorDownloadsMb` | For apps that keep files: how many MiB one visitor may download at once from a workspace whose plan has no download limit. As much again comes back over 15 days. 512 to 52428 |
 | `Commerce:Resources:<part>` | none | `config.commerce.resources` | Sells a part of the app on its own: the name of the resource in Accounts' marketplace |
 
-Each server counts the limits on its own. An app's own caps on AI in an hour or a day don't stop the workspaces of the people whom
-Accounts names in `Operator:Unlimited`: those who run the installation. The limits in this table do.
+Each server counts the limits on its own. The `Operator:Unlimited` grant in Accounts removes the app's hourly
+or daily AI limits for workspaces the designated operator created and still owns. It leaves the limits in
+this table in place. Turning off billing alone does not remove the app's AI limits.
 
 ## One file for the whole installation
 
 Accounts has a script that writes the configuration of itself, its sign-in and every app from one JSON file: the addresses, who may
 have an account, whether you sell plans, and an entry for each app with its ID, name, look, menu and features. One installation can
-have several apps, and several instances of the same app, that share people, sign-in and plans. In a checkout of Accounts:
+have several apps, and several instances of the same app, that share people, sign-in and plans.
+Start in an Accounts checkout and keep your installation file outside it.
 
 ```sh
-cp deploy/installation.example.json ../operator/installation.json    # edit it
+mkdir -p ../operator
+test -e ../operator/installation.json || cp deploy/installation.example.json ../operator/installation.json
+```
+
+Edit `../operator/installation.json` for your installation. Check it and render into a new directory.
+
+```sh
 node scripts/installation.mjs check ../operator/installation.json
 node scripts/installation.mjs render ../operator/installation.json ../operator/release-1
 ```

@@ -4,7 +4,7 @@ Angular 22, TypeScript and Tailwind, with the shared `@jagveerllc/design` and `@
 
 ## Local development
 
-Run the API at `http://localhost:5080` as [CONTRIBUTING.md](../../CONTRIBUTING.md#development-setup) says. From this directory with Node 22.22.3 or newer, run the following commands.
+Run the API at `http://localhost:5080` as [CONTRIBUTING.md](../../CONTRIBUTING.md#development-setup) says. From this directory with Node.js 22.22.3+ (22.x) or 24.15+ (24.x), run the following commands.
 
 ```sh
 npm ci

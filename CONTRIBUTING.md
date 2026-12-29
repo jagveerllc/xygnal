@@ -6,7 +6,8 @@ issue. For a larger change, open an issue before you build it.
 
 ## Development setup
 
-You need the .NET 10 SDK, Node.js 22.22.3+ and Docker with Compose v2.
+You need the .NET 10 SDK and Docker with Compose 2.24.0 or later. The web app supports
+Node.js 22.x from 22.22.3 or 24.x from 24.15.0.
 
 Start PostgreSQL and a stand-in for Accounts, then the API and the web app in two more terminals:
 

@@ -38,6 +38,13 @@ for all of it. These limits are Xygnal's own:
 | `Ai:MaxTokens` | `4096` | `config.ai.maxTokens` | Token units a question reserves, 4,096 to 32,768 |
 | `Ai:TokenPricePerMillionUsd`, `Ai:QueryPriceUsd` | | `config.ai.tokenPricePerMillionUsd`, `config.ai.queryPriceUsd` | Your prices, used to show the most a question or draft can cost |
 
+With AI enabled, Xygnal checks these ranges at startup. Set a quota at the provider before setting
+`Ai:ProviderLimitsVerified` to `true`. Set a positive token price and, for Gemini or Vertex, a positive query price.
+Accounts can grant a workspace unlimited usage through `Operator:Unlimited`. Xygnal skips the daily
+request and post limits when the workspace's `unlimited` list includes `usage`. Turning billing off
+alone leaves these limits in place. The startup checks still apply, and the provider can still charge
+for every call.
+
 ## Starter directory
 
 | Setting | Default | Helm | Meaning |

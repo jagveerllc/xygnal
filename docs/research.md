@@ -20,6 +20,8 @@ Research is off until `Ai:Provider` is `gemini` or `vertex`, the two that can se
 
 Check that the model supports Google Search grounding, for `vertex` in your region, and keep request and response logging off. [Shared settings](shared-settings.md#ai) has the provider, project, region and models, and [Configuration](configuration.md#ai) the prices and limits.
 
+Questions and drafts share the workspace's `Ai:DailyRequests` limit, which resets at midnight UTC. Unlimited usage in Accounts removes this daily limit. Provider quotas still apply.
+
 **A search prompt may trigger several billable queries.** The grounding API cannot guarantee a per-prompt query limit. If the selected deployment cannot enforce the configured exposure independently, leave research off. Budget alerts alone do not enforce a limit. A question first reserves the most it can use in Accounts, for tokens and for searches, and then pays only for what Google reported.
 
 ## An optional purchase

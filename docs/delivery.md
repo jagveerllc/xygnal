@@ -27,7 +27,7 @@ Where the installation and the plan include AI, an action for a match has **Draf
 
 A draft is text in the form and nothing else. It isn't saved until you save the action, and nothing is sent. Check its facts, follow the rules of the place and make it sound like you.
 
-For a draft the AI provider, which the form names, receives the match's title, first 3,000 characters and deadline, the product's name, website, audience, problem and facts for drafts, and your note. For **Fill in from the website** it receives the public text of the page whose address you entered. Matches from [first-party feedback](discovery.md#signed-first-party-feedback) can't be drafted from, and contacts and accounts are never sent. The page shows the most a draft can take from the workspace's usage. A draft can take up to three minutes, depending on the model. One that fails costs nothing. Drafts and [research questions](research.md) share one daily limit.
+For a draft the AI provider, which the form names, receives the match's title, first 3,000 characters and deadline, the product's name, website, audience, problem and facts for drafts, and your note. For **Fill in from the website** it receives the public text of the page whose address you entered. Matches from [first-party feedback](discovery.md#signed-first-party-feedback) can't be drafted from, and contacts and accounts are never sent. The page shows the most a draft can take from the workspace's usage. A draft can take up to three minutes, depending on the model. One that fails costs nothing. Drafts and [research questions](research.md) share a [daily limit](configuration.md#ai) that resets at midnight UTC. Workspaces with unlimited usage in Accounts are exempt.
 
 ## Connected delivery
 

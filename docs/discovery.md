@@ -98,7 +98,7 @@ To teach it, say in the product's settings **What makes a match good**, for exam
 
 The AI provider, which the product's settings name, receives the product's name, audience, problem and that rule, the title and first 1,500 characters of posts from feeds, pages and the directory, and the titles of up to 12 such posts that you decided about last. What you type or import, first-party feedback, contacts and accounts are never sent. To do without it, clear **Let AI pick the posts that fit** in the product's settings (`wordsOnly` in the API). Then the ranking above decides, as it does until a post is judged.
 
-It uses the workspace's usage, and the product's settings show about how much. A post is judged once, and again only when it changes or when you change the product's name, audience, problem or rule. When there is no usage left or the day's limit is reached, the page says so, words decide, and the waiting posts are judged later. An answer that fails costs nothing. The matching limit counts posts submitted in each UTC day across the workspace. Editing or deleting a product, changing the feed or retrying a failed batch does not restore slots.
+It uses the workspace's usage, and the product's settings show about how much. A post is judged once, and again only when it changes or when you change the product's name, audience, problem or rule. When there is no usage left or the day's limit is reached, the page says so, words decide, and the waiting posts are judged later. An answer that fails costs nothing. The [daily matching limit](configuration.md#ai) counts posts submitted in each UTC day across the workspace. Editing or deleting a product, changing the feed or retrying a failed batch does not restore slots. Workspaces with unlimited usage in Accounts are exempt from this limit.
 
 ## Signed first-party feedback
 
@@ -129,4 +129,4 @@ Run `App:Role=worker` alongside an API process or use `all`. Public subscription
 
 A worker claims a two-minute lease for one bounded fetch. It rechecks membership, source version and lease ownership before committing observations and the conditional cursor together. After interruption, another pass may reclaim the source. No external post or email is triggered by a refresh.
 
-See [the directory notice](../catalog/README.md) for where its entries come from and the license terms.
+See [the directory notice](https://github.com/jagveerllc/xygnal/blob/main/catalog/README.md) for where its entries come from and the license terms.

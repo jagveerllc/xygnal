@@ -18,8 +18,17 @@ both client names.
 
 ## Docker Compose
 
+Use Docker Compose 2.24.0 or later for the optional environment file. Set the Accounts addresses,
+`ACCOUNTS_CLIENT_SECRET`, `APP_SIGNING_SECRET` and a private `POSTGRES_PASSWORD` before the first start.
+
 ```sh
-cp .env.example .env     # fill in the addresses and the two secrets
+test -e .env || cp .env.example .env
+```
+
+Edit `.env` before starting the stack.
+On an existing installation, keep the current credentials when adding new settings.
+
+```sh
 docker compose up --build
 ```
 
@@ -29,9 +38,27 @@ stops it and keeps its data.
 
 ## Helm
 
-There are no public images yet. Get the shared packages as above, then build `docker/backend.Dockerfile` and
-`docker/frontend.Dockerfile` from the repository root, push them to a registry that your
-cluster can read, and install the chart from the same checkout.
+Use Kubernetes 1.27 or later. Build both images from the repository root and push them to a registry your
+cluster can read. The Dockerfiles restore the shared packages during the build. Set `REGISTRY` to your
+registry host and sign in with Docker first.
+
+```sh
+(
+  set -e
+  : "${REGISTRY:?Set your registry host}"
+  TAG=$(git rev-parse --short HEAD)
+  for part in backend frontend; do
+    image="$REGISTRY/team/images/xygnal-$part:$TAG"
+    docker build -f "docker/$part.Dockerfile" -t "$image" .
+    docker push "$image"
+  done
+  printf 'Image tag: %s\n' "$TAG"
+)
+```
+
+Save the example as `my-values.yaml`. Replace the hostnames, set `image.tag` to the printed tag and
+configure TLS for your public host. Create the `xygnal` namespace and the `xygnal-secrets` Secret
+described below before installing the chart. The migration Job needs it before the API starts.
 
 ```yaml
 global:
@@ -58,7 +85,7 @@ ingress:
 ```
 
 ```sh
-helm install xygnal ./charts/xygnal --namespace xygnal --create-namespace --wait --values my-values.yaml
+helm install xygnal ./charts/xygnal --namespace xygnal --wait --values my-values.yaml
 ```
 
 The Secret `xygnal-secrets` has the keys `database-password`, `accounts-client-secret` and

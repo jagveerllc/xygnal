@@ -35,7 +35,7 @@ flowchart LR
 
 ## Run it on your computer
 
-You need Docker with Compose v2, Make and Node.js 22.22.3 or newer (22.x). Xygnal runs next to
+You need Docker with Compose v2, Make and Node.js 22.22.3+ (22.x) or 24.15+ (24.x). Xygnal runs next to
 [Accounts](https://github.com/jagveerllc/accounts), which signs people in and keeps their teams and plans, so its
 repository starts both:
 
@@ -56,6 +56,7 @@ sending are off in this setup.
 
 - [All guides](docs/README.md), and [what to check before you contact people](docs/privacy.md).
 - [Self-hosting](docs/self-hosting.md) with Docker Compose or Helm, and [every setting](docs/configuration.md).
+- [Google Analytics](docs/self-hosting.md#google-analytics) is off by default on self-hosted installations.
 - [Changelog](CHANGELOG.md): what changed in each release. [Upgrades](docs/self-hosting.md#backups-and-upgrades) says how to take one.
 - [Contributing](CONTRIBUTING.md): the development setup, the tests and how to send a change.
 - [Security](SECURITY.md): how to report a vulnerability in private. Fixes go into the latest release.

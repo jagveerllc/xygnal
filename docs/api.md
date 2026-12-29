@@ -28,7 +28,11 @@ Delegated HTTP writes accept up to 256 KiB. Use a fresh UUID in the `Idempotency
 
 ## Lists and fields
 
-Every list in the table answers with `items` and `nextCursor`. Pass that as `cursor`, with the same other parameters, to get the next page. It is null on the last one. `limit` says how many to send, from 1 to 100, and is 50 without it. `GET /analytics` isn't a list: it answers with one report.
+Every list in the table answers with `items` and `nextCursor`. Pass that as `cursor`, with the same other parameters, to get the next page. It is null on the last one. `limit` says how many to send, from 1 to 100, and is 50 without it.
+
+`GET /analytics` returns one [report](measurement.md). Filter by `productId` or `campaignId` and pass `from` (inclusive) and `to` (exclusive) as timestamps with an offset, such as `2027-01-01T00:00:00Z`. The window defaults to the 30 days ending now and can span up to 367 days.
+
+`GET /signals` and `GET /opportunities` both accept `productId` to filter by product and `q` to search.
 
 `GET /opportunities` takes a `status`: `active`, `new` (without a decision, and not recommended for the archive), `qualified`, `waiting` (qualified, without an action), `due` (a deadline in the next 14 days), `snoozed`, `dismissed` or `closed`. Without it, all are listed. `kind` limits the list to `post`, `event`, `group`, `newsletter`, `podcast`, `launch` or `funding`, also in `GET /signals`. An opportunity's own `kind` is null for a post. `GET /actions` takes `productId`, `opportunityId`, `campaignId`, `mine=true` and a `status`: `open` or `closed`, or `todo` for what is open and yours or nobody's. Open ones come in the order they are due, the others with the latest change first. Actions have `minutes`, how long they took, and campaigns `launchOn`, the day of the launch they plan. A qualified opportunity's `progress` is `planned`, `done` or `missed`, and null when nothing is planned yet.
 
