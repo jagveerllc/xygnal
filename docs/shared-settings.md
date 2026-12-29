@@ -1,6 +1,6 @@
 ---
 title: Shared settings
-description: "The settings that every app has: Accounts, the instance's name and look, links and menus, optional Google Analytics, proxies and limits."
+description: "The settings that every app has: Accounts, the instance's name and look, links and menus, reports, optional Google Analytics, proxies and limits."
 ---
 
 Every app in the family reads these the same way. The app's own settings are on its [Configuration](configuration.md) page.
@@ -103,6 +103,49 @@ a folder at the same path.
 | `Navigation:ShowWorkspaceSwitcher`, `ShowPoweredBy` | `true` | `config.navigation.*` | |
 
 Links to the account center aren't settings: they come from `Accounts:Url`.
+
+## Reports
+
+People report bugs, and what others published. **Accounts takes these reports by default**, and nothing has to be set for it here.
+An installation that also runs Administration, a separate service for operators that isn't published yet, can have them answered in its
+Support site instead, where people follow their case. Each app is switched on its own:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `AdministrationSupport:Enabled` | `false` | Sends this app's reports to Support, and hides or shows what is decided there. While Support doesn't answer, people are asked to try again: a report never goes to Accounts instead |
+| `AdministrationSupport:Origin` | required | Support's private address for the apps, without a path: `https://administration.internal.example.org` |
+| `AdministrationSupport:ServiceKey` | required | The key of this app's queue: 32 to 64 random bytes in Base64 on one line, such as from `openssl rand -base64 32`. Every app has a key of its own |
+| `AdministrationSupport:ItemKinds` | none | What Support decides about, one entry for each kind that the app's [self-hosting guide](self-hosting.md#reports) names. Without any, Support gets bug reports only |
+| `AdministrationSupport:SendCopies` | `false` | Also sends the reported text, its address and its pictures, and with a bug the page, the browser, its log and the picture. Without it reviewers get the title and ID of an item, and only the text of a bug report. Say in your privacy policy that reports have a copy |
+| `AdministrationSupport:AllowPrivateHttp` | `false` | Also accepts an `http` address. Only for a cluster whose network policies let nobody but the apps reach it |
+
+The API and the worker both need them. With Helm they go into `extraEnv`, with the key from a Secret:
+
+```yaml
+backend:
+  extraEnv: &reports
+    - { name: AdministrationSupport__Enabled, value: "true" }
+    - { name: AdministrationSupport__Origin, value: "https://administration.internal.example.org" }
+    - name: AdministrationSupport__ServiceKey
+      valueFrom: { secretKeyRef: { name: xygnal-support, key: service-key } }
+    # and AdministrationSupport__ItemKinds__0 and so on, for an app that has kinds
+worker: # only in an app whose chart has one
+  extraEnv: *reports
+```
+
+To switch an app over:
+
+1. In Administration, give Support a queue whose ID is this app's `Instance:Id`, with the same key and the same kinds.
+2. If Accounts has reports or decisions about this app, close or move them first, as
+   [Accounts' guide](https://github.com/jagveerllc/accounts/blob/main/docs/administration.md#retire-local-moderation-and-bug-reports) says.
+   What was hidden stays hidden, and from now on only Support can show it again.
+3. Set the settings and restart the API and the worker together.
+4. Report a bug and, where the app has kinds, a test item. Both arrive in the queue. Restrict the item there: a few seconds later
+   nobody but its author can open it. Lift the restriction, and it is back.
+
+Reports about a person, a Team or an agent always go to Accounts, which can pass them on to Support
+[itself](https://github.com/jagveerllc/accounts/blob/main/docs/administration.md#profile-support-and-visibility). Keep `/internal/` out of your public
+routes: Support asks the app there about an item that a reviewer adds to a case.
 
 ## Google Analytics
 
