@@ -95,7 +95,7 @@ a folder at the same path.
 
 | Setting | Default | Helm | Meaning |
 | --- | --- | --- | --- |
-| `Links:documentation`, `support`, `terms`, `privacy`, `about`, `contact`, `home`, `communityGuidelines` | none | `config.links.*` | Links in the footer. An `https` address, a path of the app, or `mailto:` for support. One that isn't set isn't shown |
+| `Links:documentation`, `terms`, `privacy`, `support`, `about`, `contact`, `home`, `communityGuidelines` | none | `config.links.*` | Links in the footer. An `https` address, a path of the app, or `mailto:` for support. One that isn't set isn't shown |
 | `Links:source` | this project's repository, at the running version | `config.links.source` | Where people get the source code of what you run. If you changed the code, set it to where yours is, because the license asks for it. `{ref}` in a link becomes the tag of the running release, such as `v1.2.0`, the commit of a build between releases, or `main` for a build without a version. `none` shows no link |
 | `Navigation:LandingPage` | the app's first page | `config.navigation.landingPage` | The page that opens first |
 | `Navigation:Order`, `Navigation:Hidden` | the app's order, none | `config.navigation.order`, `hidden` | Pages of the menu by the last part of their address, which the app's Configuration page lists. Hiding one doesn't turn it off |
@@ -204,7 +204,7 @@ for the generated `<release>-api` service or an additional Helm values file. The
 
 ### Connect the website
 
-Provide a choice at `/?privacy=analytics` on your website. The app adds **Analytics preferences** to its footer
+Provide a choice at `/?privacy=analytics` on your website. The app adds **Preferences** to its footer
 when measurement is configured. Your website implements this page, asks before loading GA4 and lets people decline
 or withdraw. Keep cookies on their own hosts.
 
@@ -246,7 +246,7 @@ the app stops counting when the visit or choice expires, whichever comes first.
 2. Accept on your website and check for a `204` response to the consent request. Sign in to the app in the same
    browser, complete a listed action and check GA4 Realtime. The API sends the event to Google. A `204` only
    confirms the app handled the choice.
-3. Withdraw through **Analytics preferences** and check that the app clears its visit cookies and activation marker.
+3. Withdraw through **Preferences** and check that the app clears its visit cookies and activation marker.
 4. To stop collection for everyone, set `Analytics:Enabled` to `false` and redeploy. Leave `Analytics:Website`
    set so the website can still send withdrawals. Disable the website's tag separately.
 

@@ -3,6 +3,11 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.24.1 (2026-12-29)
+
+- The footer ends with Terms, Privacy, Support and Preferences, in that order. Preferences was "Analytics preferences".
+- The shared packages are 0.1.8.
+
 ## 0.24.0 (2026-12-29)
 
 - Use the shared 0.1.7 backend, worker and browser packages together. The
