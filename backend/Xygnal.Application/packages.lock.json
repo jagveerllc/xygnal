@@ -10,14 +10,14 @@
       },
       "Jagveer.Platform.Runtime": {
         "type": "Direct",
-        "requested": "[0.1.9, 0.1.9]",
-        "resolved": "0.1.9",
-        "contentHash": "EWl6ZjWFdQuQ2eNG7SpVDlmsDHe/kkQLXW04rS1NvdyGoGK81QcFCC/9ALbr0/Lh+MeYCQkxqR1jJIfZDmfABQ==",
+        "requested": "[0.1.10, 0.1.10]",
+        "resolved": "0.1.10",
+        "contentHash": "4/QofHN3XDEfm++dXZ+W9L3OcGawzhSXb4NG0kVz7BzHiSNEHYZoKjU0+pdyx7kW8lNBXgz9qvYbSZfKz3TzpA==",
         "dependencies": {
           "AWSSDK.S3": "4.1.100.2",
           "FluentValidation.DependencyInjectionExtensions": "11.12.0",
           "Google.Cloud.Storage.V1": "4.16.0",
-          "Jagveer.Platform.Accounts.Client": "0.1.9",
+          "Jagveer.Platform.Accounts.Client": "0.1.10",
           "MediatR": "12.5.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
           "Microsoft.Bcl.Cryptography": "10.0.16",
@@ -156,16 +156,16 @@
       },
       "Jagveer.Platform.Accounts.Client": {
         "type": "Transitive",
-        "resolved": "0.1.9",
-        "contentHash": "l1dlaUfrDtpKZO4KbMJk2B6f2S38BjnYX5Bbi/uEDsAzlS9tY+g1M3w7bP2xosjZNadf+moOacSm+qwM+KOLUA==",
+        "resolved": "0.1.10",
+        "contentHash": "fV/44H4Cpq6GHwfXUCy+IgKUzpa0mFpsOb7vX5dPGREM7nQTa0WaDgg6X5m+p5wm0a6O5KvZVqYwJu5OQ8ACvg==",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "0.1.9"
+          "Jagveer.Platform.Contracts": "0.1.10"
         }
       },
       "Jagveer.Platform.Contracts": {
         "type": "Transitive",
-        "resolved": "0.1.9",
-        "contentHash": "tMpxjzjQhPOfsBCC/rDaVkwa9Vt5OmZ+BjDEYpbk3jpXtpuaTNuvYNYlen0DU1Fwz5Bn1UPEmqLK0G3vLNRCpw=="
+        "resolved": "0.1.10",
+        "contentHash": "VyuRDYlITkk8MQuJqVeouLRaIJXtj5xFiLmcwQ+N3J2Z5EuMI72A4aytEV/eF4lZoigbAyJmKYBuUaZW6QDbUA=="
       },
       "MediatR.Contracts": {
         "type": "Transitive",
@@ -388,7 +388,7 @@
       "xygnal.domain": {
         "type": "Project",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "[0.1.9, 0.1.9]"
+          "Jagveer.Platform.Contracts": "[0.1.10, 0.1.10]"
         }
       }
     }

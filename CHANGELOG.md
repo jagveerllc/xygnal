@@ -3,6 +3,15 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## 0.24.3 (2026-12-30)
+
+- An AI draft that arrives after you started writing is shown as a suggestion, and your own text stays until you choose. Product details read
+  from a website no longer replace what you changed meanwhile.
+- A send that two workers pick up at the same moment is no longer reported as uncertain.
+- A source that is edited while it is being read is read again with its new settings. The outdated result is dropped, and it doesn't count as a
+  failure of the source.
+- The shared packages are 0.1.10.
+
 ## 0.24.2 (2026-12-30)
 
 - The account menu has one link to Accounts, **Account**. Billing and usage are in the menu of the page it opens.
