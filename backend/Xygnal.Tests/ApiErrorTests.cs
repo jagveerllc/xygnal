@@ -38,7 +38,7 @@ public sealed class ApiErrorTests
         var body = await RefusedAsync(await ada.PostAsJsonAsync(Studio + "/products", product), 402, "limit-reached");
         Assert.Equal("This workspace has reached its limit of 1 product. Delete one or upgrade.", body.GetProperty("detail").GetString());
         Assert.Equal(("products", 1), (body.GetProperty("limit").GetString(), body.GetProperty("max").GetInt32()));
-        Assert.Equal("https://account.example.org/billing?product=xygnal", body.GetProperty("links").GetProperty("upgrade").GetString());
+        Assert.Equal("https://account.example.org/plans?product=xygnal", body.GetProperty("links").GetProperty("upgrade").GetString());
     }
 
     [Theory]
