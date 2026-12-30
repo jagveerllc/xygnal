@@ -226,6 +226,10 @@ export class ProductForm implements OnInit {
     try {
       const body = { url: this.url.trim(), model: this.ai.requested() };
       const found = await this.p.post<Profile>('/products/draft', body);
+      if (body.url !== this.url.trim()) {
+        this.note.set('The website changed. Try again to fill in from the new address.');
+        return;
+      }
       for (const key of ['name', 'audience', 'problem', 'goal'] as const)
         this[key] = this[key].trim() || found[key];
       this.form()?.form.markAsDirty();
