@@ -209,6 +209,40 @@ public sealed class SubscriptionTests
     }
 
     [Fact]
+    public async Task Editing_a_source_during_a_fetch_discards_the_response_without_stranding_the_lease()
+    {
+        await using var db = TestDb.Create();
+        var actor = TestDb.Owner();
+        var clock = new FakeClock();
+        using var app = new XygnalHandlers(db, new TestAuthority(actor), clock);
+        var product = new Product { WorkspaceId = actor.WorkspaceId, Name = "Physics" };
+        db.Products.Add(product);
+        await db.SaveChangesAsync();
+        await app.Send(new ConnectSourceCommand(actor, new(product.Id, "feed", Url: "https://example.org/feed", Authorized: true)));
+        var client = Client(_ =>
+        {
+            // A settings change commits a new revision while the request is away.
+            var source = db.Sources.Single();
+            source.Name = "New name";
+            source.Revision++;
+            db.SaveChanges();
+            return Ok(Feed);
+        });
+        Assert.True(await app.Create<DiscoveryScheduler>(client).RunOnceAsync(default));
+        db.ChangeTracker.Clear();
+        var edited = await db.Sources.SingleAsync();
+        Assert.Equal("New name", edited.Name);
+        Assert.Null(edited.Lease);
+        Assert.Null(edited.LeaseUntil);
+        Assert.Null(edited.ETag);
+        Assert.Empty(db.Signals);
+        clock.Value = edited.NextRunAt!.Value;
+        Assert.True(await app.Create<DiscoveryScheduler>(Client(_ => Ok(Feed))).RunOnceAsync(default));
+        Assert.Single(db.Signals);
+        Assert.Equal(0, (await db.Sources.SingleAsync()).Failures);
+    }
+
+    [Fact]
     public async Task A_source_waits_without_blame_while_Accounts_cant_say_what_its_plan_is()
     {
         await using var db = TestDb.Create();

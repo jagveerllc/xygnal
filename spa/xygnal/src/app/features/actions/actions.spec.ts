@@ -195,6 +195,27 @@ describe('Actions', () => {
     expect(field('body').value).toBe('My own notes');
   });
 
+  it('keeps edits made while AI writes and offers its answer separately', async () => {
+    const p = setup(
+      { '/connections': connections, '/opportunities/found': { title: 'A pitch', history: [] } },
+      { opportunityId: 'found' },
+      'Team',
+      [{ id: 'helium', name: 'Helium', usageMultiplier: 1, default: true, draftCostUsd: 0.02 }]
+    );
+    const { field, click, text } = await show(ActionEditor, {});
+    p.post.mockResolvedValueOnce({ text: 'Suggested text' });
+    const writing = click('Draft with AI');
+    field('body').value = 'My new text';
+    field('body').dispatchEvent(new Event('input'));
+    await writing;
+    expect(field('body').value).toBe('My new text');
+    expect(text()).toContain('Suggested text');
+    await click('Use AI draft');
+    expect(field('body').value).toBe('Suggested text');
+    await click('Undo');
+    expect(field('body').value).toBe('My new text');
+  });
+
   it('shows the new version instead of deciding about the old one', async () => {
     const p = setup({ '/actions/one': action });
     const { text, click } = await show(ActionDetail, { id: 'one' });

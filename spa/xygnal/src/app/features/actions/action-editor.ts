@@ -64,6 +64,8 @@ export class ActionEditor implements OnInit {
 
   readonly ai = inject(Ai);
   readonly writing = signal(false);
+  /** An answer that arrived after the person started editing the text. */
+  readonly suggestion = signal<string | null>(null);
   /** The text that an AI draft replaced. */
   readonly replaced = signal<string | null>(null);
   note = '';
@@ -145,19 +147,26 @@ export class ActionEditor implements OnInit {
     if (this.writing()) return;
     this.writing.set(true);
     try {
+      const before = this.draft.body ?? '';
       const body = { note: this.note.trim(), model: this.ai.requested() };
       const { text } = await this.p.post<{ text: string }>(
         `/opportunities/${opportunityId}/draft`,
         body
       );
-      this.replaced.set(this.draft.body ?? '');
-      this.draft.body = text;
-      this.form()?.form.markAsDirty();
+      if ((this.draft.body ?? '') === before) this.useDraft(text);
+      else this.suggestion.set(text);
     } catch {
       /* The error interceptor shows it. */
     } finally {
       this.writing.set(false);
     }
+  }
+
+  useDraft(text: string) {
+    this.suggestion.set(null);
+    this.replaced.set(this.draft.body ?? '');
+    this.draft.body = text;
+    this.form()?.form.markAsDirty();
   }
 
   /** What the product's settings say for drafts, to shorten by hand. */

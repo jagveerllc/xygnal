@@ -190,6 +190,23 @@ describe('ProductsPage', () => {
     expect(off.element.querySelector('input[name="ai"]')).toBeNull();
   });
 
+  it('discards a website profile when the address changed during the request', async () => {
+    const { fixture, element, button, post } = setup(true, matching, {}, [helium]);
+    button('Add product')!.click();
+    await fixture.whenStable();
+    const url = element.querySelector<HTMLInputElement>('form [name="url"]')!;
+    url.value = 'https://first.example';
+    url.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    post.mockResolvedValueOnce(product('first', 'First website'));
+    button('Fill in from the website')!.click();
+    url.value = 'https://second.example';
+    url.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(element.querySelector<HTMLInputElement>('form [name="name"]')!.value).toBe('');
+    expect(element.textContent).toContain('The website changed');
+  });
+
   it('fills in what is still empty from the website', async () => {
     const { fixture, element, button, post } = setup(true, matching, {}, [helium]);
     button('Add product')!.click();

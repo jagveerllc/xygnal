@@ -91,9 +91,11 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
         db.ChangeTracker.Clear();
         await using var tx = await db.BeginWorkspaceWriteAsync(source.WorkspaceId, ct);
         var current = await db.Sources.SingleOrDefaultAsync(s => s.WorkspaceId == source.WorkspaceId &&
-            s.Id == source.Id && s.Revision == revision && s.Lease == lease, ct);
+            s.Id == source.Id && s.Lease == lease, ct);
         if (current == null || current.LeaseUntil <= Now || current.ExpiresAt <= Now) return true;
-        if (later)
+        // A settings edit invalidates the fetched rows and cursor. Release our own lease
+        // so the next pass doesn't count the discarded response as a crashed fetch.
+        if (later || current.Revision != revision)
         {
             current.NextRunAt = Now + AskAgain;
             Finish(current);

@@ -13,27 +13,32 @@ public sealed class Dispatcher(XygnalDbContext db, TimeProvider time, IAuthority
     /// <summary>How far to look for one that can be sent now.</summary>
     private const int Queue = 200;
 
+    // Another worker may claim a queued item between listing and loading it.
+    // Only a dispatch that has actually gone stale can be marked uncertain.
+    private IQueryable<WorkItem> Ready(DateTimeOffset stale) =>
+        db.WorkItems.Where(w => w.Status == "queued" || (w.Status == "dispatching" && w.UpdatedAt < stale));
+
     public async Task<bool> RunOnceAsync(CancellationToken ct)
     {
         var stale = time.GetUtcNow().AddMinutes(-5);
-        var turns = await db.WorkItems.Where(w => w.Status == "queued" || (w.Status == "dispatching" && w.UpdatedAt < stale))
+        var turns = await Ready(stale)
             .Join(db.Deliveries, w => new { w.WorkspaceId, w.Id }, d => new { d.WorkspaceId, Id = d.WorkItemId },
                 (w, d) => new { w.Id, w.UpdatedAt, d.ApproverId })
             .OrderBy(t => t.UpdatedAt).ThenBy(t => t.Id).Take(Queue).ToListAsync(ct);
         // One person's message that has to wait for Accounts doesn't hold up the others.
         foreach (var turn in turns.DistinctBy(t => t.ApproverId))
         {
-            if (await SendAsync(turn.Id, ct)) return true;
+            if (await SendAsync(turn.Id, stale, ct)) return true;
             db.ChangeTracker.Clear();
         }
         return false;
     }
 
     /// <returns>False when it isn't its turn: another worker has it, or it waits.</returns>
-    private async Task<bool> SendAsync(Guid id, CancellationToken ct)
+    private async Task<bool> SendAsync(Guid id, DateTimeOffset stale, CancellationToken ct)
     {
         var now = time.GetUtcNow();
-        if (await db.WorkItems.SingleOrDefaultAsync(w => w.Id == id && (w.Status == "queued" || w.Status == "dispatching"), ct) is not { } w) return false;
+        if (await Ready(stale).SingleOrDefaultAsync(w => w.Id == id, ct) is not { } w) return false;
         var d = await db.Deliveries.SingleAsync(d => d.WorkspaceId == w.WorkspaceId && d.WorkItemId == w.Id, ct);
         if (w.Status == "dispatching" || d.StartedAt != null)
         {

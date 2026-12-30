@@ -217,6 +217,35 @@ public sealed class DeliveryTests : IDisposable
         Assert.False(await worker.RunOnceAsync(ct));
     }
 
+    [Fact]
+    public async Task A_worker_skips_a_delivery_claimed_after_it_read_the_queue()
+    {
+        await Connect();
+        var first = await Review("caxadia");
+        await Approve(first, await Preview(first));
+        clock.Value = clock.Value.AddMinutes(1);
+        var second = await Review("caxadia", title: "Share the second one");
+        await Approve(second, await Preview(second));
+        authority.Unknown.Add(db.Deliveries.Single(d => d.WorkItemId == first.Id).ApproverId = Guid.NewGuid());
+        await db.SaveChangesAsync(ct);
+
+        // While this worker checks the first approver, another takes the second message.
+        authorityLookup = () =>
+        {
+            authorityLookup = null;
+            var item = db.WorkItems.Single(w => w.Id == second.Id);
+            db.WorkChanges.Add(item.Change(null, clock.Value, "dispatching"));
+            db.Deliveries.Single(d => d.WorkItemId == second.Id).StartedAt = clock.Value;
+            db.SaveChanges();
+        };
+        Assert.False(await worker.RunOnceAsync(ct));
+        Assert.Equal("dispatching", db.WorkItems.Single(w => w.Id == second.Id).Status);
+        clock.Value = clock.Value.AddMinutes(6);
+        Assert.True(await worker.RunOnceAsync(ct));
+        Assert.Equal("uncertain", db.WorkItems.Single(w => w.Id == second.Id).Status);
+        Assert.Equal(0, remote.Sends);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
