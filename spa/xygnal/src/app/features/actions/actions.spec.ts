@@ -204,16 +204,14 @@ describe('Actions', () => {
       'Team',
       [{ id: 'helium', name: 'Helium', usageMultiplier: 1, default: true, draftCostUsd: 0.02 }]
     );
-    const { field, click, fixture } = await show(ActionEditor, {});
+    const { field, click } = await show(ActionEditor, {});
     let finish!: (value: object) => void;
     p.post.mockReturnValueOnce(new Promise<object>((resolve) => (finish = resolve)));
     await click('Draft with AI');
     load({ title: 'A pitch', history: [{ decision: 'qualify', reason: 'Original notes' }] });
-    await fixture.whenStable();
-    expect(field('body').value).toBe('Original notes');
+    await vi.waitFor(() => expect(field('body').value).toBe('Original notes'));
     finish({ text: 'Suggested text' });
-    await fixture.whenStable();
-    expect(field('body').value).toBe('Suggested text');
+    await vi.waitFor(() => expect(field('body').value).toBe('Suggested text'));
     await click('Undo');
     expect(field('body').value).toBe('Original notes');
   });
