@@ -60,6 +60,7 @@ export class ActionEditor implements OnInit {
   readonly product = signal('');
   readonly grant = signal('');
   draft!: Draft;
+  private prefilledBody?: string;
   due = '';
 
   readonly ai = inject(Ai);
@@ -136,7 +137,10 @@ export class ActionEditor implements OnInit {
       const notes = found.history.filter(
         (h) => h.reason && ['qualify', 'verify', 'assign'].includes(h.decision)
       );
-      this.draft.body ??= notes.map((h) => h.reason).join('\n');
+      if (this.draft.body == null) {
+        this.prefilledBody = notes.map((h) => h.reason).join('\n');
+        this.draft.body = this.prefilledBody;
+      }
       if (found.deadline && !found.progress) this.due ||= found.deadline + 'T12:00';
     }
     this.opportunity.set(found);
@@ -147,13 +151,16 @@ export class ActionEditor implements OnInit {
     if (this.writing()) return;
     this.writing.set(true);
     try {
-      const before = this.draft.body ?? '';
+      const before = this.draft.body;
       const body = { note: this.note.trim(), model: this.ai.requested() };
       const { text } = await this.p.post<{ text: string }>(
         `/opportunities/${opportunityId}/draft`,
         body
       );
-      if ((this.draft.body ?? '') === before) this.useDraft(text);
+      // History can arrive during drafting. Keep those initial notes available
+      // through Undo without treating them as an edit by the person.
+      const initialized = before == null && this.draft.body === this.prefilledBody;
+      if (this.draft.body === before || initialized) this.useDraft(text);
       else this.suggestion.set(text);
     } catch {
       /* The error interceptor shows it. */

@@ -195,6 +195,29 @@ describe('Actions', () => {
     expect(field('body').value).toBe('My own notes');
   });
 
+  it('uses the AI draft when the opportunity notes arrive mid-request and restores them on Undo', async () => {
+    let load!: (value: object) => void;
+    const opportunity = new Promise<object>((resolve) => (load = resolve));
+    const p = setup(
+      { '/connections': connections, '/opportunities/found': opportunity },
+      { opportunityId: 'found' },
+      'Team',
+      [{ id: 'helium', name: 'Helium', usageMultiplier: 1, default: true, draftCostUsd: 0.02 }]
+    );
+    const { field, click, fixture } = await show(ActionEditor, {});
+    let finish!: (value: object) => void;
+    p.post.mockReturnValueOnce(new Promise<object>((resolve) => (finish = resolve)));
+    await click('Draft with AI');
+    load({ title: 'A pitch', history: [{ decision: 'qualify', reason: 'Original notes' }] });
+    await fixture.whenStable();
+    expect(field('body').value).toBe('Original notes');
+    finish({ text: 'Suggested text' });
+    await fixture.whenStable();
+    expect(field('body').value).toBe('Suggested text');
+    await click('Undo');
+    expect(field('body').value).toBe('Original notes');
+  });
+
   it('keeps edits made while AI writes and offers its answer separately', async () => {
     const p = setup(
       { '/connections': connections, '/opportunities/found': { title: 'A pitch', history: [] } },
