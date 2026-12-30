@@ -80,10 +80,13 @@ public sealed class SubscriptionTests
         Assert.Equal("Association Apply", Assert.Single(page.Items).Text);
     }
 
-    [Fact]
-    public async Task SourceRechecksCustomCadenceAfterFetching()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SourceRechecksCustomCadenceAfterFetching(bool editedDuringFetch)
     {
-        await using var db = TestDb.Create();
+        var options = new DbContextOptionsBuilder<XygnalDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new XygnalDbContext(options);
         var actor = TestDb.Owner();
         actor.SetLimit("source_interval_hours", 2);
         var clock = new FakeClock();
@@ -98,6 +101,15 @@ public sealed class SubscriptionTests
         await db.SaveChangesAsync();
         var client = Client(_ =>
         {
+            if (editedDuringFetch)
+            {
+                // Commit independently so the worker still tracks the old revision.
+                using var editor = new XygnalDbContext(options);
+                var edited = editor.Sources.Single();
+                edited.Name = "New name";
+                edited.Revision++;
+                editor.SaveChanges();
+            }
             actor.SetLimit("source_interval_hours", 12);
             return Ok(Feed);
         });
@@ -105,8 +117,12 @@ public sealed class SubscriptionTests
         Assert.True(await scheduler.RunOnceAsync(default));
         db.ChangeTracker.Clear();
         source = await db.Sources.SingleAsync();
+        if (editedDuringFetch) Assert.Equal("New name", source.Name);
         Assert.Equal(clock.Value.AddHours(9), source.NextRunAt);
+        Assert.Equal(12, source.IntervalHours);
+        Assert.Equal(0, source.Failures);
         Assert.Null(source.Lease);
+        Assert.Null(source.LeaseUntil);
         Assert.Null(source.ETag);
         Assert.Empty(db.Signals);
     }

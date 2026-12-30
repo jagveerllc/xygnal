@@ -60,18 +60,14 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
             else if (!unfinished)
             {
                 interval = SourceRules.Interval(actor, source.Kind);
-                if (await DeferAsync(source, interval.Value, ct)) return true;
-                if (source.Kind == "directory") parsed = ([.. StarterDirectory.Rows(await conferences.CurrentAsync(ct), Now)], []);
-                else page = await client.FetchAsync(source, ct);
-                if (page?.Status == HttpStatusCode.OK) parsed = SubscriptionParser.Parse(source, page.Body, Now);
-                actor = await AuthorizedAsync(source, ct);
-                if (actor == null) denied = source.Message;
-                else
+                if (DeferredUntil(source, interval.Value, now) == null)
                 {
-                    interval = SourceRules.Interval(actor, source.Kind);
-                    // A downgrade may have changed the schedule while the fetch was in flight.
-                    // Defer without committing the response or advancing its cursor.
-                    if (await DeferAsync(source, interval.Value, ct)) return true;
+                    if (source.Kind == "directory") parsed = ([.. StarterDirectory.Rows(await conferences.CurrentAsync(ct), Now)], []);
+                    else page = await client.FetchAsync(source, ct);
+                    if (page?.Status == HttpStatusCode.OK) parsed = SubscriptionParser.Parse(source, page.Body, Now);
+                    actor = await AuthorizedAsync(source, ct);
+                    if (actor == null) denied = source.Message;
+                    else interval = SourceRules.Interval(actor, source.Kind);
                 }
             }
         }
@@ -93,11 +89,13 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
         var current = await db.Sources.SingleOrDefaultAsync(s => s.WorkspaceId == source.WorkspaceId &&
             s.Id == source.Id && s.Lease == lease, ct);
         if (current == null || current.LeaseUntil <= Now || current.ExpiresAt <= Now) return true;
-        // A settings edit invalidates the fetched rows and cursor. Release our own lease
-        // so the next pass doesn't count the discarded response as a crashed fetch.
-        if (later || current.Revision != revision)
+        // A downgrade can lengthen the wait during a fetch. Apply the new cadence only
+        // after loading the row that still owns our lease, even if its settings changed.
+        var deferred = interval.HasValue ? DeferredUntil(current, interval.Value, now) : null;
+        if (deferred != null || later || current.Revision != revision)
         {
-            current.NextRunAt = Now + AskAgain;
+            if (deferred != null && interval.HasValue) current.IntervalHours = interval.Value;
+            current.NextRunAt = deferred ?? Now + AskAgain;
             Finish(current);
             await db.SaveChangesAsync(ct);
             if (tx != null) await tx.CommitAsync(ct);
@@ -165,15 +163,9 @@ public sealed class DiscoveryScheduler(XygnalDbContext db, Ingestion ingestion, 
         return null;
     }
 
-    /// <summary>Puts it off when the plan makes it wait longer. The directory can be read at any time: it is a file.</summary>
-    private async Task<bool> DeferAsync(Source source, int hours, CancellationToken ct)
-    {
-        if (source.Kind == "directory" || source.LastSuccessAt?.AddHours(hours) is not { } next || next <= Now) return false;
-        (source.NextRunAt, source.IntervalHours) = (next, hours);
-        Finish(source);
-        await db.SaveChangesAsync(ct);
-        return true;
-    }
+    /// <summary>Was the refresh due when this pass started? The directory is a local file.</summary>
+    private static DateTimeOffset? DeferredUntil(Source source, int hours, DateTimeOffset started) =>
+        source.Kind != "directory" && source.LastSuccessAt?.AddHours(hours) is { } next && next > started ? next : null;
 
     private static void Finish(Source source)
     {
