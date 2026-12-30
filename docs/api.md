@@ -61,7 +61,7 @@ Every error is `application/problem+json` ([RFC 9457](https://www.rfc-editor.org
   "code": "limit-reached",
   "limit": "products",
   "max": 1,
-  "links": { "upgrade": "https://accounts.example.com/billing" }
+  "links": { "upgrade": "https://accounts.example.com/plans?product=xygnal" }
 }
 ```
 
