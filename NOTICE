@@ -16,3 +16,8 @@ Copyright (C) 2026 The Biostox Authors. AGPL-3.0-only.
 
 The shared Jagveer UI components are derived from Jagveer Accounts.
 See LICENSE and catalog/ for the software license and dataset notices.
+
+The web app's npm dependencies keep their own licenses. The production build
+lists them in 3rdpartylicenses.txt, which the web app serves at that address.
+Its fonts are under the SIL Open Font License 1.1, and each family's license
+text is at /fonts/licenses/<family>/LICENSE.

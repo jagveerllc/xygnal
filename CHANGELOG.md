@@ -3,6 +3,10 @@
 What changed in each release, for the people who use Xygnal, for assistants and for self-hosters. A release's
 section here is its release notes.
 
+## Unreleased
+
+- The web app serves the licenses of its npm dependencies at `/3rdpartylicenses.txt`. Whoever passes on its image passes them on too.
+
 ## 0.24.3 (2026-12-30)
 
 - An AI draft that arrives after you started writing is shown as a suggestion, and your own text stays until you choose. Product details read
