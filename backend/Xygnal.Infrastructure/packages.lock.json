@@ -4,14 +4,14 @@
     "net10.0": {
       "Jagveer.Platform.Runtime": {
         "type": "Direct",
-        "requested": "[0.1.10, 0.1.10]",
-        "resolved": "0.1.10",
-        "contentHash": "4/QofHN3XDEfm++dXZ+W9L3OcGawzhSXb4NG0kVz7BzHiSNEHYZoKjU0+pdyx7kW8lNBXgz9qvYbSZfKz3TzpA==",
+        "requested": "[0.1.11, 0.1.11]",
+        "resolved": "0.1.11",
+        "contentHash": "qxgrcXkSkBtaIN4hOUqXBXCCVayxVne7ma5CDO5DOgnH/RwuFwkehju8B+jfS0OQdbU9tNzYWmJq/gjvMkjRBQ==",
         "dependencies": {
           "AWSSDK.S3": "4.1.100.2",
           "FluentValidation.DependencyInjectionExtensions": "11.12.0",
           "Google.Cloud.Storage.V1": "4.16.0",
-          "Jagveer.Platform.Accounts.Client": "0.1.10",
+          "Jagveer.Platform.Accounts.Client": "0.1.11",
           "MediatR": "12.5.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.16",
           "Microsoft.Bcl.Cryptography": "10.0.16",
@@ -165,16 +165,16 @@
       },
       "Jagveer.Platform.Accounts.Client": {
         "type": "Transitive",
-        "resolved": "0.1.10",
-        "contentHash": "fV/44H4Cpq6GHwfXUCy+IgKUzpa0mFpsOb7vX5dPGREM7nQTa0WaDgg6X5m+p5wm0a6O5KvZVqYwJu5OQ8ACvg==",
+        "resolved": "0.1.11",
+        "contentHash": "EyhYU+6QD1iysmWTYRnMyR25y+QbJK3+Nfr9+p03y/lPkpOER5A9D/HfOoAjFTXCNI9c19iiqGHw78/5+J/PpQ==",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "0.1.10"
+          "Jagveer.Platform.Contracts": "0.1.11"
         }
       },
       "Jagveer.Platform.Contracts": {
         "type": "Transitive",
-        "resolved": "0.1.10",
-        "contentHash": "VyuRDYlITkk8MQuJqVeouLRaIJXtj5xFiLmcwQ+N3J2Z5EuMI72A4aytEV/eF4lZoigbAyJmKYBuUaZW6QDbUA=="
+        "resolved": "0.1.11",
+        "contentHash": "LPtLxMcBe01vnmfUq6GUsqWVE2fN0nWYunrmRnAE3ULNPU/Ej/O90Q9a3Bv49Yjoba1oFDVKdueYEbNz79OE5w=="
       },
       "MediatR": {
         "type": "Transitive",
@@ -328,7 +328,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.12.0, )",
-          "Jagveer.Platform.Runtime": "[0.1.10, 0.1.10]",
+          "Jagveer.Platform.Runtime": "[0.1.11, 0.1.11]",
           "MediatR": "[12.5.0, )",
           "Microsoft.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
@@ -338,7 +338,7 @@
       "xygnal.domain": {
         "type": "Project",
         "dependencies": {
-          "Jagveer.Platform.Contracts": "[0.1.10, 0.1.10]"
+          "Jagveer.Platform.Contracts": "[0.1.11, 0.1.11]"
         }
       }
     }
